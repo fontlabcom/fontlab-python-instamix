@@ -16,7 +16,10 @@ from pathlib import Path
 
 GIT_TIMEOUT = 20
 DEFAULT = "0.0.0"
-_VERSION_LINE = re.compile(r"""^(?:__version__|version)\s*(?::\s*\w+\s*)?=\s*(?:\w+\s*=\s*)?['"]([^'"]+)['"]""", re.MULTILINE)
+_VERSION_LINE = re.compile(
+    r"""^(?:__version__|version)\s*(?::\s*\w+\s*)?=\s*(?:\w+\s*=\s*)?['"]([^'"]+)['"]""",
+    re.MULTILINE,
+)
 
 
 def _hatch(pyproject: dict) -> dict:
@@ -25,7 +28,13 @@ def _hatch(pyproject: dict) -> dict:
 
 def version_file(root: Path, pyproject: dict) -> str | None:
     """Version written by the hatch-vcs build hook, if the file exists."""
-    rel = _hatch(pyproject).get("build", {}).get("hooks", {}).get("vcs", {}).get("version-file")
+    rel = (
+        _hatch(pyproject)
+        .get("build", {})
+        .get("hooks", {})
+        .get("vcs", {})
+        .get("version-file")
+    )
     path = root / rel if isinstance(rel, str) else None
     if not path or not path.is_file():
         return None
@@ -38,19 +47,38 @@ def pkg_info(root: Path) -> str | None:
     path = root / "PKG-INFO"
     if not path.is_file():
         return None
-    match = re.search(r"^Version:\s*(\S+)", path.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
+    match = re.search(
+        r"^Version:\s*(\S+)",
+        path.read_text(encoding="utf-8", errors="replace"),
+        re.MULTILINE,
+    )
     return match.group(1) if match else None
 
 
 def git_describe(root: Path, runner: Callable = subprocess.run) -> str | None:
     """Version from the newest ``vX.Y.Z`` tag, as the legacy installer computed it."""
-    args = ["git", "-C", str(root), "describe", "--tags", "--long", "--match", "v[0-9]*.[0-9]*.[0-9]*"]
+    args = [
+        "git",
+        "-C",
+        str(root),
+        "describe",
+        "--tags",
+        "--long",
+        "--match",
+        "v[0-9]*.[0-9]*.[0-9]*",
+    ]
     flags = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
     try:
-        done = runner(args, capture_output=True, text=True, timeout=GIT_TIMEOUT, **flags)
+        done = runner(
+            args, capture_output=True, text=True, timeout=GIT_TIMEOUT, **flags
+        )
     except (OSError, subprocess.SubprocessError):
         return None
-    match = re.fullmatch(r"v(.+)-(\d+)-(g[0-9a-f]+)", (done.stdout or "").strip()) if done.returncode == 0 else None
+    match = (
+        re.fullmatch(r"v(.+)-(\d+)-(g[0-9a-f]+)", (done.stdout or "").strip())
+        if done.returncode == 0
+        else None
+    )
     if not match:
         return None
     tag, distance, sha = match.groups()
@@ -65,7 +93,9 @@ def fallback(pyproject: dict) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
-def project_version(root: Path, pyproject: dict, runner: Callable = subprocess.run) -> str:
+def project_version(
+    root: Path, pyproject: dict, runner: Callable = subprocess.run
+) -> str:
     """Return the version to record for the checkout at *root*."""
     project = pyproject.get("project", {})
     static = project.get("version")

@@ -38,7 +38,9 @@ def write_uninstaller(data: Path, ext_id: str) -> list[Path]:
     """Write ``Uninstall <id>.py`` and return its path (the shared folder is not owned)."""
     folder(data).mkdir(parents=True, exist_ok=True)
     path = uninstaller_path(data, ext_id)
-    path.write_text(text(f"Uninstall {ext_id}", f"uninstall({ext_id!r})"), encoding="utf-8")
+    path.write_text(
+        text(f"Uninstall {ext_id}", f"uninstall({ext_id!r})"), encoding="utf-8"
+    )
     return [path]
 
 
@@ -53,8 +55,11 @@ def write_list(data: Path) -> Path:
 def remove_list(data: Path) -> None:
     """Remove the shared launcher if unchanged, then the folder if empty."""
     path = folder(data) / LIST
-    if path.is_file() and not path.is_symlink() and path.read_text(encoding="utf-8") == text(
-        "List Extensions", "list_extensions()"
+    if (
+        path.is_file()
+        and not path.is_symlink()
+        and path.read_text(encoding="utf-8")
+        == text("List Extensions", "list_extensions()")
     ):
         path.unlink()
     try:

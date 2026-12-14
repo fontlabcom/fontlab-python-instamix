@@ -11,8 +11,14 @@ NAME = "install.vfpy"
 
 def text() -> str:
     """The stub source shipped inside the package."""
-    return resources.files(__package__).joinpath("stub_install.vfpy").read_text(encoding="utf-8").replace(
-        "this_file: src/fontlab_instamix/stub_install.vfpy", "this_file: stub/install.vfpy"
+    return (
+        resources.files(__package__)
+        .joinpath("stub_install.vfpy")
+        .read_text(encoding="utf-8")
+        .replace(
+            "this_file: src/fontlab_instamix/stub_install.vfpy",
+            "this_file: stub/install.vfpy",
+        )
     )
 
 
@@ -29,7 +35,13 @@ def write(folder: Path, *, force: bool = False) -> Path:
     path = folder / NAME
     if path.exists() and not force:
         raise FileExistsError(f"{path} exists; use --force to replace it")
-    source = ("from pathlib import Path; from fontlab_instamix import extension\n"
-              "extension.install(Path(__file__).resolve().parent)\n") if extension else text()
+    source = (
+        (
+            "from pathlib import Path; from fontlab_instamix import extension\n"
+            "extension.install(Path(__file__).resolve().parent)\n"
+        )
+        if extension
+        else text()
+    )
     path.write_text(source, encoding="utf-8")
     return path

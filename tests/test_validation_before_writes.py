@@ -10,8 +10,10 @@ from fontlab_instamix import extension, manifest, wrap
 def snapshot(root):
     return {
         str(path.relative_to(root)): (
-            ("link", os.readlink(path)) if path.is_symlink()
-            else ("file", path.read_bytes()) if path.is_file()
+            ("link", os.readlink(path))
+            if path.is_symlink()
+            else ("file", path.read_bytes())
+            if path.is_file()
             else ("dir",)
         )
         for path in root.rglob("*")
@@ -20,7 +22,9 @@ def snapshot(root):
 
 @pytest.mark.parametrize("entry", ["folder", "manifest"])
 @pytest.mark.parametrize("existing", [False, True])
-def test_install_when_identity_mismatches_then_no_writes(tmp_path, example, entry, existing):
+def test_install_when_identity_mismatches_then_no_writes(
+    tmp_path, example, entry, existing
+):
     data = tmp_path / "fresh-data"
     if existing:
         extension.install(example, data, copy=True)
@@ -36,11 +40,14 @@ def test_install_when_identity_mismatches_then_no_writes(tmp_path, example, entr
 
 
 @pytest.mark.parametrize("existing", [False, True])
-@pytest.mark.parametrize("rule", [
-    {"from": "missing", "to": "Scripts/{}"},
-    {"from": "scripts", "to": "Scripts/../escape"},
-    {"from": "scripts", "to": "Scripts/{unknown}"},
-])
+@pytest.mark.parametrize(
+    "rule",
+    [
+        {"from": "missing", "to": "Scripts/{}"},
+        {"from": "scripts", "to": "Scripts/../escape"},
+        {"from": "scripts", "to": "Scripts/{unknown}"},
+    ],
+)
 def test_install_when_plan_invalid_then_no_writes(tmp_path, example, existing, rule):
     data = tmp_path / "fresh-data"
     if existing:
@@ -56,14 +63,23 @@ def test_install_when_plan_invalid_then_no_writes(tmp_path, example, existing, r
     assert data.exists() == existing
 
 
-@pytest.mark.parametrize("ext_id,version", [
-    ("absolute", "1"), ("../outside/escape", "1"),
-    ("com.example/escape", "1"), ("Com.example.tool", "1"),
-    ("tool", "1"), ("com.example.tool", ""),
-    ("com.example.tool", None), ("com.example.tool", 42),
-])
+@pytest.mark.parametrize(
+    "ext_id,version",
+    [
+        ("absolute", "1"),
+        ("../outside/escape", "1"),
+        ("com.example/escape", "1"),
+        ("Com.example.tool", "1"),
+        ("tool", "1"),
+        ("com.example.tool", ""),
+        ("com.example.tool", None),
+        ("com.example.tool", 42),
+    ],
+)
 @pytest.mark.parametrize("existing", [False, True])
-def test_make_folder_when_metadata_invalid_then_no_writes(tmp_path, ext_id, version, existing):
+def test_make_folder_when_metadata_invalid_then_no_writes(
+    tmp_path, ext_id, version, existing
+):
     source = tmp_path / "Hello.py"
     source.write_text("print('hello')\n")
     outside = tmp_path / "outside"

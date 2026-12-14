@@ -29,7 +29,10 @@ HOOK = b"\n".join(
         b"",
     ]
 )
-_BLOCK = re.compile(rb"\r?\n" + re.escape(BEGIN) + rb"\r?\n.*?(?m:^" + re.escape(END) + rb"\r?\n)", re.DOTALL)
+_BLOCK = re.compile(
+    rb"\r?\n" + re.escape(BEGIN) + rb"\r?\n.*?(?m:^" + re.escape(END) + rb"\r?\n)",
+    re.DOTALL,
+)
 
 
 def updated(contents: bytes, remove: bool) -> bytes:
@@ -37,8 +40,12 @@ def updated(contents: bytes, remove: bool) -> bytes:
     if BEGIN in contents or END in contents:
         match = _BLOCK.search(contents)
         if contents.count(BEGIN) != 1 or contents.count(END) != 1 or not match:
-            raise ValueError("Malformed or duplicate fontlabapp.plugins startup markers")
-        return contents[: match.start()] + contents[match.end() :] if remove else contents
+            raise ValueError(
+                "Malformed or duplicate fontlabapp.plugins startup markers"
+            )
+        return (
+            contents[: match.start()] + contents[match.end() :] if remove else contents
+        )
     if remove:
         return contents
     newline = b"\r\n" if b"\r\n" in contents else b"\n"

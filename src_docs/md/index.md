@@ -9,10 +9,10 @@ Instamix is the installer that FontLab 9 scripts, Python packages and plugins us
 This site is a guide for FontLab developers. It follows one piece of work from the first line of code to a user's Scripts menu:
 
 1. [Develop](develop.md) a script or a Python package against a live FontLab, with edits that take effect without reinstalling.
-2. Write a [plugin](plugins.md): a reporter, filter, tool, palette or general extension that FontLab loads at launch.
-3. [Package](package.md) the work as a `.fontlabext` extension or as a project with a `[tool.fontlab-install]` table.
-4. [Deploy](deploy.md) it into a FontLab data folder from the command line, from FontLab's Python panel or with `install.vfpy`.
-5. [Deliver](deliver.md) it to users as a zip, a Git repository or a PyPI release, and ship updates.
+1. Write a [plugin](plugins.md): a reporter, filter, tool, palette or general extension that FontLab loads at launch.
+1. [Package](package.md) the work as a `.fontlabext` extension or as a project with a `[tool.fontlab-install]` table.
+1. [Deploy](deploy.md) it into a FontLab data folder from the command line, from FontLab's Python panel or with `install.vfpy`.
+1. [Deliver](deliver.md) it to users as a zip, a Git repository or a PyPI release, and ship updates.
 
 The [reference](reference.md) lists every command, manifest key and project key.
 
@@ -25,10 +25,10 @@ distributed under the [project licence](assets/LICENSE).
 
 ## Two routes
 
-| Route | You ship | Best for |
-| --- | --- | --- |
-| Extension | a `.fontlabext` folder or a `.fontlabextz` zip with a `manifest.fontlabextj` | scripts, encodings, codepages, actions and data files; no Python packaging |
-| Project | a repository with `pyproject.toml`, a `[tool.fontlab-install]` table and an `install.vfpy` stub | Python packages, scripts and plugin bundles, with dependencies on PyPI or on other FontLab projects |
+| Route     | You ship                                                                                        | Best for                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Extension | a `.fontlabext` folder or a `.fontlabextz` zip with a `manifest.fontlabextj`                    | scripts, encodings, codepages, actions and data files; no Python packaging                          |
+| Project   | a repository with `pyproject.toml`, a `[tool.fontlab-install]` table and an `install.vfpy` stub | Python packages, scripts and plugin bundles, with dependencies on PyPI or on other FontLab projects |
 
 Both routes end in the same place. Instamix writes an extension record under `<data>/Extensions/Library/`, places the files in FontLab's folders and adds an uninstaller to the Scripts menu.
 

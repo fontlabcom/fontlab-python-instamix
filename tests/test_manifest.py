@@ -56,5 +56,7 @@ def test_load_when_example_then_this_file_tolerated(example):
 def test_find_when_manifest_name_has_other_case_then_found(tmp_path):
     folder = tmp_path / "com.example.a.fontlabext"
     folder.mkdir()
-    (folder / "Manifest.FontLabExtJ").write_text(json.dumps({**GOOD, "id": "com.example.a"}))
+    (folder / "Manifest.FontLabExtJ").write_text(
+        json.dumps({**GOOD, "id": "com.example.a"})
+    )
     assert manifest.load(folder).id == "com.example.a"

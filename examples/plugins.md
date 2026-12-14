@@ -1,6 +1,7 @@
 ---
 this_file: examples/plugins.md
 ---
+
 # Package a plugin draft
 
 A draft must already follow the App plugin base-class contract. Instamix copies
@@ -16,9 +17,7 @@ fontlab-instamix wrap Demo.py --id com.example.demo --name 'Demo plugin' \
   --min-app-version 1.0.0 --version 1.0.0 --out dist --zip
 ```
 
-The equivalent Python API is `fontlab_instamix.wrap.make_plugin(source, out_dir,
-ext_id, plugin_id="Demo", name="Demo plugin", kind="reporter", entry="Demo:Demo",
-min_app_version="1.0.0", version="1.0.0")`, with `Path` arguments. Extension ID is
+The equivalent Python API is `fontlab_instamix.wrap.make_plugin(source, out_dir, ext_id, plugin_id="Demo", name="Demo plugin", kind="reporter", entry="Demo:Demo", min_app_version="1.0.0", version="1.0.0")`, with `Path` arguments. Extension ID is
 lowercase reverse-DNS; plugin ID retains the class's stable identifier.
 
 Kinds are reporter, filter, tool, palette and general. The generated layout is
@@ -49,8 +48,7 @@ one path or an empty string. Cancellation installs nothing. Without PythonQt,
 multiple selection reads one literal path per line, ending with a blank line.
 Paths may contain spaces and commas; do not quote them or enter CSV.
 
-`install_selected(["/path/one.fontlabextz", "/path/two/manifest.fontlabextj"],
-data=Path("/scratch/FontLab 9"))` bypasses dialogs and uses the public extension
+`install_selected(["/path/one.fontlabextz", "/path/two/manifest.fontlabextj"], data=Path("/scratch/FontLab 9"))` bypasses dialogs and uses the public extension
 installer. A failure prints its path and error, then remaining selections
 continue. Returned records contain successful installations only; status reports
 always print. If a multi-extension archive fails partway through, successful

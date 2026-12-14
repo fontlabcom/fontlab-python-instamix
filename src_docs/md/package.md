@@ -88,10 +88,10 @@ The stub imports an installed instamix 1.0.13 or later. If there is none, or the
 
 ## Which to choose
 
-| Need | Format |
-| --- | --- |
-| One script or a few | `wrap` → `.fontlabextz` |
-| Encodings, codepages, actions, data files | extension with a manifest |
-| A Python package for other scripts to import | project |
-| Plugins (reporters, filters, tools, palettes) | project with `extensions` |
-| Dependencies from PyPI or other FontLab projects | project |
+| Need                                             | Format                    |
+| ------------------------------------------------ | ------------------------- |
+| One script or a few                              | `wrap` → `.fontlabextz`   |
+| Encodings, codepages, actions, data files        | extension with a manifest |
+| A Python package for other scripts to import     | project                   |
+| Plugins (reporters, filters, tools, palettes)    | project with `extensions` |
+| Dependencies from PyPI or other FontLab projects | project                   |

@@ -10,7 +10,17 @@ from pathlib import Path
 
 MANIFEST = "manifest.fontlabextj"
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$")
-_KEYS = {"id", "name", "version", "description", "min_fontlab", "python", "vars", "install", "this_file"}
+_KEYS = {
+    "id",
+    "name",
+    "version",
+    "description",
+    "min_fontlab",
+    "python",
+    "vars",
+    "install",
+    "this_file",
+}
 _PYTHON_KEYS = {"requires", "packages"}
 _RULE_KEYS = {"from", "to"}
 
@@ -59,7 +69,9 @@ def parse(data: object) -> Manifest:
         if not isinstance(data.get(key), str) or not data[key].strip():
             raise ManifestError(f"manifest needs a non-empty string {key!r}")
     if not ID_PATTERN.match(data["id"]):
-        raise ManifestError(f"id must be lowercase reverse-DNS like com.example.tool: {data['id']!r}")
+        raise ManifestError(
+            f"id must be lowercase reverse-DNS like com.example.tool: {data['id']!r}"
+        )
     for key in ("description", "min_fontlab"):
         if not isinstance(data.get(key, ""), str):
             raise ManifestError(f"{key} must be a string")

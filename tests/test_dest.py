@@ -27,7 +27,16 @@ def test_resolve_when_valid_rule_then_relative_posix_dir(rule, expected):
 
 @pytest.mark.parametrize(
     "rule",
-    ["Scripts/../x", "Scripts/{}/../../x", "/Scripts", "C:/Scripts", "Fonts/x", "Scripts/{nope}", "", "."],
+    [
+        "Scripts/../x",
+        "Scripts/{}/../../x",
+        "/Scripts",
+        "C:/Scripts",
+        "Fonts/x",
+        "Scripts/{nope}",
+        "",
+        ".",
+    ],
 )
 def test_resolve_when_bad_rule_then_error(rule):
     with pytest.raises(DestError):

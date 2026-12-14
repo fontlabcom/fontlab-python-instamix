@@ -514,7 +514,10 @@ def test_stub_download_when_sha_matches_then_package_and_metadata_extracted(
     target.mkdir()
     ns["download"](target)
     assert (target / "fontlab_instamix" / "__init__.py").read_text() == "X = 1\n"
-    assert sorted(p.name for p in target.iterdir()) == ["fontlab_instamix", "fontlab_python_instamix-1.dist-info"]
+    assert sorted(p.name for p in target.iterdir()) == [
+        "fontlab_instamix",
+        "fontlab_python_instamix-1.dist-info",
+    ]
 
 
 def test_stub_download_when_sha_differs_then_refused(tmp_path, monkeypatch, data):
@@ -599,17 +602,19 @@ def test_stub_ensure_when_old_instamix_installed_then_replaced(
     sibling.mkdir(parents=True)
     (sibling / "__init__.py").write_text("NEW = True\n")
     (sibling / "legacy.py").write_text("")
-    blob = _wheel({
-        "fontlab_instamix/__init__.py": "NEW = True\n",
-        "fontlab_instamix/legacy.py": "",
-        "fontlab_instamix/extension.py": "def preflight_plugin_migration(*args): pass\ndef preflight_destinations(*args): pass\n",
-        "fontlab_instamix/gui.py": "def message(text): pass\n",
-        "fontlab_instamix/bootstrap.py": "def install_project(path): return []\ndef _legacy_rollback(*args): pass\n",
-        "fontlab_python_instamix-1.0.13.dist-info/METADATA": "Name: fontlab-python-instamix\nVersion: 1.0.13\n",
-        "fontlab_python_instamix-1.0.13.dist-info/RECORD": "",
-        "fontlab_python_instamix-1.0.13.dist-info/WHEEL": "",
-        "fontlab_python_instamix-1.0.13.dist-info/licenses/LICENSE": "owned fixture",
-    })
+    blob = _wheel(
+        {
+            "fontlab_instamix/__init__.py": "NEW = True\n",
+            "fontlab_instamix/legacy.py": "",
+            "fontlab_instamix/extension.py": "def preflight_plugin_migration(*args): pass\ndef preflight_destinations(*args): pass\n",
+            "fontlab_instamix/gui.py": "def message(text): pass\n",
+            "fontlab_instamix/bootstrap.py": "def install_project(path): return []\ndef _legacy_rollback(*args): pass\n",
+            "fontlab_python_instamix-1.0.13.dist-info/METADATA": "Name: fontlab-python-instamix\nVersion: 1.0.13\n",
+            "fontlab_python_instamix-1.0.13.dist-info/RECORD": "",
+            "fontlab_python_instamix-1.0.13.dist-info/WHEEL": "",
+            "fontlab_python_instamix-1.0.13.dist-info/licenses/LICENSE": "owned fixture",
+        }
+    )
     wheel = sibling.parents[1] / "dist/fontlab_python_instamix-1.0.13-py3-none-any.whl"
     wheel.parent.mkdir()
     wheel.write_bytes(blob)
@@ -623,12 +628,18 @@ def test_stub_ensure_when_old_instamix_installed_then_replaced(
             raise ImportError(name)  # the test runs outside FontLab
         if (old / "legacy.py").exists():
             from types import SimpleNamespace
+
             if name.endswith(".extension"):
-                return SimpleNamespace(preflight_plugin_migration=lambda *args: None, preflight_destinations=lambda *args: None)
+                return SimpleNamespace(
+                    preflight_plugin_migration=lambda *args: None,
+                    preflight_destinations=lambda *args: None,
+                )
             if name.endswith(".gui"):
                 return SimpleNamespace(message=lambda text: None)
             if name.endswith(".bootstrap"):
-                return SimpleNamespace(install_project=lambda path: [], _legacy_rollback=lambda *args: None)
+                return SimpleNamespace(
+                    install_project=lambda path: [], _legacy_rollback=lambda *args: None
+                )
             return name
         raise ImportError(name)  # 1.0.0 has no fontlab_instamix.legacy
 
@@ -670,8 +681,10 @@ def _import_from_site(monkeypatch, data):
         parts = name.split(".")
         if parts[0] != "fontlab_instamix":
             raise ImportError(name)
-        file = _site(data) / "fontlab_instamix" / (
-            "__init__.py" if len(parts) == 1 else parts[1] + ".py"
+        file = (
+            _site(data)
+            / "fontlab_instamix"
+            / ("__init__.py" if len(parts) == 1 else parts[1] + ".py")
         )
         if not file.is_file():
             raise ImportError(name)
@@ -893,20 +906,35 @@ def test_install_project_when_recorded_stale_copy_then_moved_aside(data, tmp_pat
     old = _stale_copy(data, root, "com.example.proja")
     bootstrap.install_project(root / "install.vfpy", data, requirements=NO_REQS)
     assert old.exists()  # the new file now sits there
-    backups = list((data / "Extensions" / ".instamix" / "backup" / "com.example.proja").rglob("Old Tool.py"))
+    backups = list(
+        (data / "Extensions" / ".instamix" / "backup" / "com.example.proja").rglob(
+            "Old Tool.py"
+        )
+    )
     assert [b.read_text() for b in backups] == ["print('old version')\n"]
     assert backups[0].as_posix().endswith("/Scripts/Old Tool.py")
     log = legacy.log_path(data, "com.example.proja").read_text().splitlines()
     assert json.loads(log[-1])["moved"]
 
 
-def test_install_project_when_already_migrated_then_stale_copy_moved_aside(data, tmp_path):
+def test_install_project_when_already_migrated_then_stale_copy_moved_aside(
+    data, tmp_path
+):
     root = _project_with_old_tool(tmp_path)
     _legacy(data, root, "com.example.proja", hashed=True)
     old = _stale_copy(data, root, "com.example.proja")
     log = legacy.log_path(data, "com.example.proja")
     with log.open("a") as stream:
-        stream.write(json.dumps({"action": "uninstall", "id": "com.example.proja", "migrated_to": "fontlab-instamix"}) + "\n")
+        stream.write(
+            json.dumps(
+                {
+                    "action": "uninstall",
+                    "id": "com.example.proja",
+                    "migrated_to": "fontlab-instamix",
+                }
+            )
+            + "\n"
+        )
     assert legacy.installed(data, "com.example.proja") is None
     bootstrap.install_project(root / "install.vfpy", data, requirements=NO_REQS)
     assert old.read_text() == "print('new')\n"
@@ -937,11 +965,22 @@ def _migrated_state(data, root):
     old = _stale_copy(data, root, "com.example.proja")
     log = legacy.log_path(data, "com.example.proja")
     with log.open("a") as stream:
-        stream.write(json.dumps({"action": "uninstall", "id": "com.example.proja", "migrated_to": "fontlab-instamix"}) + "\n")
+        stream.write(
+            json.dumps(
+                {
+                    "action": "uninstall",
+                    "id": "com.example.proja",
+                    "migrated_to": "fontlab-instamix",
+                }
+            )
+            + "\n"
+        )
     return old
 
 
-def test_install_project_when_rerun_from_migrated_state_then_one_backup_only(data, tmp_path):
+def test_install_project_when_rerun_from_migrated_state_then_one_backup_only(
+    data, tmp_path
+):
     root = _project_with_old_tool(tmp_path)
     old = _migrated_state(data, root)
     backups = data / "Extensions" / ".instamix" / "backup"
@@ -962,7 +1001,9 @@ def test_move_aside_when_same_second_then_backups_not_overwritten(data):
     assert found == ["one", "two"]
 
 
-def test_install_project_when_install_fails_after_move_then_files_restored(data, tmp_path, monkeypatch):
+def test_install_project_when_install_fails_after_move_then_files_restored(
+    data, tmp_path, monkeypatch
+):
     root = _project_with_old_tool(tmp_path)
     old = _migrated_state(data, root)
     log_before = legacy.log_path(data, "com.example.proja").read_bytes()
@@ -1010,8 +1051,18 @@ def test_stub_fetch_when_certificates_missing_then_system_curl(
     monkeypatch.setattr(subprocess, "run", run)
     assert namespace["fetch"]("https://x", 60) == b"body"
     assert calls == [
-        ["/usr/bin/curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
-         "--max-time", "60", "--", "https://x"]
+        [
+            "/usr/bin/curl",
+            "-fsSL",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--max-time",
+            "60",
+            "--",
+            "https://x",
+        ]
     ]
     assert "SSL_CERT_FILE" not in seen and "CURL_CA_BUNDLE" not in seen, seen.keys()
     assert "PATH" in seen

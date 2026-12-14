@@ -27,8 +27,16 @@ def cmd_env(args) -> int:
 def cmd_ext_install(args) -> int:
     data = _data(args)
     for path in args.paths:
-        for record in extension.install(Path(path), data, copy=args.copy or None, run_hooks=args.run_hooks, **_target(args)):
-            print(f"installed {record['id']} {record['version']} ({len(record['entries'])} paths)")
+        for record in extension.install(
+            Path(path),
+            data,
+            copy=args.copy or None,
+            run_hooks=args.run_hooks,
+            **_target(args),
+        ):
+            print(
+                f"installed {record['id']} {record['version']} ({len(record['entries'])} paths)"
+            )
     return 0
 
 
@@ -107,7 +115,9 @@ def cmd_pack(args) -> int:
 
 
 def cmd_bootstrap(args) -> int:
-    for record in bootstrap.install_project(Path(args.project), args.data_dir, copy=args.copy or None):
+    for record in bootstrap.install_project(
+        Path(args.project), args.data_dir, copy=args.copy or None
+    ):
         print(f"installed {record['id']} ({len(record['entries'])} paths)")
     return 0
 
@@ -131,29 +141,51 @@ def cmd_stub(args) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="fontlab-instamix", description="Install extensions and packages into FontLab 9.")
+    p = argparse.ArgumentParser(
+        prog="fontlab-instamix",
+        description="Install extensions and packages into FontLab 9.",
+    )
     p.add_argument("--version", action="version", version=__version__)
-    p.add_argument("--data-dir", help=f"FontLab data folder (default: ${env.DATA_ENV} or FontLab's own)")
-    p.add_argument("--remote", action="store_true", help="target the running FontLab through optional Remopy")
+    p.add_argument(
+        "--data-dir",
+        help=f"FontLab data folder (default: ${env.DATA_ENV} or FontLab's own)",
+    )
+    p.add_argument(
+        "--remote",
+        action="store_true",
+        help="target the running FontLab through optional Remopy",
+    )
     p.add_argument("--bridge", help="Remopy bridge executable (requires --remote)")
     sub = p.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("env", help="show Python, platform and FontLab folders").set_defaults(func=cmd_env)
+    sub.add_parser(
+        "env", help="show Python, platform and FontLab folders"
+    ).set_defaults(func=cmd_env)
 
-    ext = sub.add_parser("ext", help="manage .fontlabext extensions").add_subparsers(dest="action", required=True)
-    s = ext.add_parser("install", help="install .fontlabext folders or .fontlabextz zips")
+    ext = sub.add_parser("ext", help="manage .fontlabext extensions").add_subparsers(
+        dest="action", required=True
+    )
+    s = ext.add_parser(
+        "install", help="install .fontlabext folders or .fontlabextz zips"
+    )
     s.add_argument("paths", nargs="+")
-    s.add_argument("--copy", action="store_true", help="copy files instead of symlinking")
-    s.add_argument("--run-hooks", action="store_true", help="run install*.vfpy hooks found in zips")
+    s.add_argument(
+        "--copy", action="store_true", help="copy files instead of symlinking"
+    )
+    s.add_argument(
+        "--run-hooks", action="store_true", help="run install*.vfpy hooks found in zips"
+    )
     s.set_defaults(func=cmd_ext_install)
     s = ext.add_parser("uninstall", help="uninstall extensions by id")
     s.add_argument("ids", nargs="+")
     s.set_defaults(func=cmd_ext_uninstall)
-    ext.add_parser("list", help="list installed extensions").set_defaults(func=cmd_ext_list)
-
-    pkg = sub.add_parser("pkg", help="manage Python packages in FontLab's site-packages").add_subparsers(
-        dest="action", required=True
+    ext.add_parser("list", help="list installed extensions").set_defaults(
+        func=cmd_ext_list
     )
+
+    pkg = sub.add_parser(
+        "pkg", help="manage Python packages in FontLab's site-packages"
+    ).add_subparsers(dest="action", required=True)
     s = pkg.add_parser("install", help="install PyPI or git+ packages with uv")
     s.add_argument("specs", nargs="+")
     s.add_argument("--upgrade", action="store_true")
@@ -161,7 +193,9 @@ def parser() -> argparse.ArgumentParser:
     s = pkg.add_parser("uninstall", help="remove packages installed with pkg install")
     s.add_argument("names", nargs="+")
     s.set_defaults(func=cmd_pkg_uninstall)
-    pkg.add_parser("list", help="list installed distributions").set_defaults(func=cmd_pkg_list)
+    pkg.add_parser("list", help="list installed distributions").set_defaults(
+        func=cmd_pkg_list
+    )
 
     s = sub.add_parser("wrap", help="wrap a script or folder into a .fontlabext")
     s.add_argument("source")
@@ -188,22 +222,32 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--out", required=True)
     s.set_defaults(func=cmd_pack)
 
-    s = sub.add_parser("bootstrap", help="install a project checkout using its [tool.fontlab-install]")
+    s = sub.add_parser(
+        "bootstrap", help="install a project checkout using its [tool.fontlab-install]"
+    )
     s.add_argument("project", nargs="?", default=".")
     s.add_argument("--copy", action="store_true")
     s.set_defaults(func=cmd_bootstrap)
 
-    uvp = sub.add_parser("uv", help="manage instamix's uv").add_subparsers(dest="action", required=True)
+    uvp = sub.add_parser("uv", help="manage instamix's uv").add_subparsers(
+        dest="action", required=True
+    )
     s = uvp.add_parser("fetch", help="find uv or download it into <data>/python/uv")
     s.add_argument("--version", help="uv release tag, e.g. 0.9.0 (default: latest)")
     s.add_argument("--force", action="store_true", help="download even if uv is found")
     s.set_defaults(func=cmd_uv_fetch)
 
-    sub.add_parser("venv", help="create <data>/.venv for Python 3.11").set_defaults(func=cmd_venv)
+    sub.add_parser("venv", help="create <data>/.venv for Python 3.11").set_defaults(
+        func=cmd_venv
+    )
 
-    s = sub.add_parser("stub", help="write the instamix install.vfpy stub into repo folders")
+    s = sub.add_parser(
+        "stub", help="write the instamix install.vfpy stub into repo folders"
+    )
     s.add_argument("folders", nargs="+")
-    s.add_argument("--force", action="store_true", help="replace an existing install.vfpy")
+    s.add_argument(
+        "--force", action="store_true", help="replace an existing install.vfpy"
+    )
     s.set_defaults(func=cmd_stub)
     return p
 
@@ -220,7 +264,11 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except (OSError, ValueError, RuntimeError) as error:
         for record in getattr(error, "installed_records", []):
-            status = "incomplete requirements for" if record.get("requires_failed") else "installed"
+            status = (
+                "incomplete requirements for"
+                if record.get("requires_failed")
+                else "installed"
+            )
             print(f"{status} {record['id']} {record['version']} (before failure)")
         print(f"fontlab-instamix: {error}", file=sys.stderr)
         return 1

@@ -1,6 +1,7 @@
 ---
 this_file: README.md
 ---
+
 # fontlab-python-instamix
 
 Installs extensions, scripts and Python packages into FontLab 9. Stdlib only,
@@ -158,8 +159,7 @@ See `examples/com.example.hello.fontlabext`.
 
 ## Plugin drafts and selection helpers
 
-`wrap --kind reporter --plugin-id Demo --name Demo --entry demo:Demo
---min-app-version 1.0.0` packages an existing App-compatible draft.
+`wrap --kind reporter --plugin-id Demo --name Demo --entry demo:Demo --min-app-version 1.0.0` packages an existing App-compatible draft.
 `gui.install_selected()` selects multiple archives/manifests; `folder=True`
 chooses one extension directory. See [examples and API](examples/plugins.md).
 

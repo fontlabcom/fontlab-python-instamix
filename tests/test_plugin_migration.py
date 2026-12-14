@@ -1,5 +1,6 @@
 # this_file: tests/test_plugin_migration.py
 """Case-only bundle upgrades preserve owner files and managed receipts."""
+
 import json
 import shutil
 
@@ -15,10 +16,18 @@ def bundle(root, suffix="Reporter"):
     files.mkdir(parents=True)
     (files / "plugin.json").write_text('{"id":"demo"}')
     (files / "plugin.py").write_text("# owned plugin\n")
-    (folder / "manifest.fontlabextj").write_text(json.dumps({
-        "id": "com.example.demo", "name": "Demo", "version": "1.0",
-        "install": [{"from": "Extensions/reporters", "to": "Extensions/reporters"}],
-    }))
+    (folder / "manifest.fontlabextj").write_text(
+        json.dumps(
+            {
+                "id": "com.example.demo",
+                "name": "Demo",
+                "version": "1.0",
+                "install": [
+                    {"from": "Extensions/reporters", "to": "Extensions/reporters"}
+                ],
+            }
+        )
+    )
     return folder
 
 
@@ -45,15 +54,21 @@ def setup_upgrade(tmp_path, state, copy=True):
     return new, data, legacy
 
 
-@pytest.mark.parametrize("state", ["plugin.json", "plugin.py", "extra", "unowned", "unknown"])
+@pytest.mark.parametrize(
+    "state", ["plugin.json", "plugin.py", "extra", "unowned", "unknown"]
+)
 @pytest.mark.parametrize("route", ["api", "cli", "gui", "bootstrap"])
-def test_retained_legacy_bundle_refuses_before_mutation(tmp_path, monkeypatch, capsys, state, route):
+def test_retained_legacy_bundle_refuses_before_mutation(
+    tmp_path, monkeypatch, capsys, state, route
+):
     new, data, old = setup_upgrade(tmp_path, state)
     before = snapshot(data)
     canonical = old.with_name("Demo.fontlabreporter")
     if canonical.exists() and old.samefile(canonical):
         info = extension.manifest.load(new)
-        extension.preflight_plugin_migration(data, extension.plan(new, info, info.id, data), ledger.read(data, info.id))
+        extension.preflight_plugin_migration(
+            data, extension.plan(new, info, info.id, data), ledger.read(data, info.id)
+        )
         assert snapshot(data) == before
         return
     monkeypatch.setenv("FONTLAB_DATA_DIR", str(data))
@@ -63,7 +78,9 @@ def test_retained_legacy_bundle_refuses_before_mutation(tmp_path, monkeypatch, c
     elif route == "cli":
         assert cli.main(["--data-dir", str(data), "ext", "install", str(new)]) == 1
     elif route == "bootstrap":
-        (new / "pyproject.toml").write_text('[project]\nname="demo"\nversion="2.0"\n[tool.fontlab-install]\nid="com.example.demo"\npackages=[]\nextensions="Extensions"\ndependencies=[]\n')
+        (new / "pyproject.toml").write_text(
+            '[project]\nname="demo"\nversion="2.0"\n[tool.fontlab-install]\nid="com.example.demo"\npackages=[]\nextensions="Extensions"\ndependencies=[]\n'
+        )
         with pytest.raises(extension.InstallError):
             bootstrap.install_project(new, data)
     else:
@@ -89,7 +106,11 @@ def test_archive_refusal_preserves_partial_records_and_original_type(tmp_path):
     first.rename(first.with_name("com.example.aaa.fontlabext"))
     first = first.with_name("com.example.aaa.fontlabext")
     manifest = first / "manifest.fontlabextj"
-    manifest.write_text(manifest.read_text().replace("com.example.demo", "com.example.aaa").replace("Extensions/reporters", "Scripts/First"))
+    manifest.write_text(
+        manifest.read_text()
+        .replace("com.example.demo", "com.example.aaa")
+        .replace("Extensions/reporters", "Scripts/First")
+    )
     # Give the first archive member its own source and target.
     (first / "Scripts/First").mkdir(parents=True)
     (first / "Scripts/First/run.py").write_text("pass")
@@ -114,8 +135,19 @@ def test_actual_filesystem_alias_is_not_a_distinct_legacy_bundle(tmp_path):
     assert old.exists() == alias
 
 
-@pytest.mark.parametrize("kind,title", [("reporters", "Reporter"), ("filters", "Filter"), ("tools", "Tool"), ("palettes", "Palette"), ("general", "General")])
-def test_each_kind_preflight_preserves_distinct_unowned_counterpart(tmp_path, kind, title):
+@pytest.mark.parametrize(
+    "kind,title",
+    [
+        ("reporters", "Reporter"),
+        ("filters", "Filter"),
+        ("tools", "Tool"),
+        ("palettes", "Palette"),
+        ("general", "General"),
+    ],
+)
+def test_each_kind_preflight_preserves_distinct_unowned_counterpart(
+    tmp_path, kind, title
+):
     data = tmp_path / "data"
     old = data / "Extensions" / kind / ("Demo.fontlab" + title)
     old.mkdir(parents=True)
@@ -126,24 +158,38 @@ def test_each_kind_preflight_preserves_distinct_unowned_counterpart(tmp_path, ki
     if canonical.exists() and old.samefile(canonical):
         extension.preflight_plugin_migration(data, pairs, None)
     else:
-        with pytest.raises(extension.InstallError, match="legacy plugin bundle would be retained"):
+        with pytest.raises(
+            extension.InstallError, match="legacy plugin bundle would be retained"
+        ):
             extension.preflight_plugin_migration(data, pairs, None)
     assert snapshot(data) == before
 
 
-def test_project_refusal_precedes_dependency_and_legacy_mutations(tmp_path, monkeypatch):
+def test_project_refusal_precedes_dependency_and_legacy_mutations(
+    tmp_path, monkeypatch
+):
     new, data, old = setup_upgrade(tmp_path, "plugin.py")
     canonical = old.with_name("Demo.fontlabreporter")
     if canonical.exists() and old.samefile(canonical):
         # Alias behavior is covered above; this invariant concerns distinct roots.
-        extension.preflight_plugin_migration(data, [(new, canonical / "plugin.py")], ledger.read(data, "com.example.demo"))
+        extension.preflight_plugin_migration(
+            data,
+            [(new, canonical / "plugin.py")],
+            ledger.read(data, "com.example.demo"),
+        )
         return
-    (new / "pyproject.toml").write_text('[project]\nname="demo"\nversion="2.0"\n[tool.fontlab-install]\nid="com.example.demo"\npackages=[]\nextensions="Extensions"\ndependencies=[]\n')
+    (new / "pyproject.toml").write_text(
+        '[project]\nname="demo"\nversion="2.0"\n[tool.fontlab-install]\nid="com.example.demo"\npackages=[]\nextensions="Extensions"\ndependencies=[]\n'
+    )
+
     def forbidden(*args):
         pytest.fail("dependency or legacy mutation reached before preflight refusal")
+
     monkeypatch.setattr(bootstrap, "sibling_dependencies", forbidden)
     monkeypatch.setattr(bootstrap, "migrate_legacy", forbidden)
     before = snapshot(data)
-    with pytest.raises(extension.InstallError, match="legacy plugin bundle would be retained"):
+    with pytest.raises(
+        extension.InstallError, match="legacy plugin bundle would be retained"
+    ):
         bootstrap.install_project(new, data)
     assert snapshot(data) == before

@@ -14,7 +14,12 @@ import sys
 
 from . import env
 
-VERSION_VARS = {"python_version", "python_full_version", "implementation_version", "platform_release"}
+VERSION_VARS = {
+    "python_version",
+    "python_full_version",
+    "implementation_version",
+    "platform_release",
+}
 _TOKEN = re.compile(
     r"\s*(?:(?P<str>'[^']*'|\"[^\"]*\")|(?P<op>===|==|!=|<=|>=|~=|<|>|not\s+in\b|in\b)"
     r"|(?P<paren>[()])|(?P<word>[A-Za-z_][A-Za-z0-9_.]*))"
@@ -69,10 +74,16 @@ _OPS = {
 
 def _version(text: str) -> tuple[int, ...] | None:
     """Numeric release tuple of *text*, or None when it is not a plain version."""
-    return tuple(int(part) for part in text.split(".")) if _RELEASE.fullmatch(text) else None
+    return (
+        tuple(int(part) for part in text.split("."))
+        if _RELEASE.fullmatch(text)
+        else None
+    )
 
 
-def _padded(a: tuple[int, ...], b: tuple[int, ...]) -> tuple[tuple[int, ...], tuple[int, ...]]:
+def _padded(
+    a: tuple[int, ...], b: tuple[int, ...]
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
     size = max(len(a), len(b))
     return a + (0,) * (size - len(a)), b + (0,) * (size - len(b))
 

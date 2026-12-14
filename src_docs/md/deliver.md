@@ -36,11 +36,11 @@ uvx fontlab-python-instamix pkg install fontlab-my-tools
 ## Release checklist
 
 1. Bump the version: tag the commit with hatch-vcs, or edit `[project].version` or the manifest `version`.
-2. Install into a scratch folder with `--data-dir` and check the printed path count.
-3. Install into your own FontLab, restart and run each script and plugin.
-4. Uninstall and check that nothing is left behind except files you changed.
-5. Build the deliverable: `wrap … --zip`, or `uv build` for PyPI.
-6. Publish the zip on a GitHub release or the distribution on PyPI, and update the `install.vfpy` stub if instamix changed.
+1. Install into a scratch folder with `--data-dir` and check the printed path count.
+1. Install into your own FontLab, restart and run each script and plugin.
+1. Uninstall and check that nothing is left behind except files you changed.
+1. Build the deliverable: `wrap … --zip`, or `uv build` for PyPI.
+1. Publish the zip on a GitHub release or the distribution on PyPI, and update the `install.vfpy` stub if instamix changed.
 
 ## Supporting users
 

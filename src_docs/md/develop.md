@@ -6,12 +6,12 @@ this_file: src_docs/md/develop.md
 
 FontLab 9 runs Python 3.11 inside the application. Your code reaches it through FontLab's data folder, which instamix calls `<data>`:
 
-| Folder | What FontLab does with it |
-| --- | --- |
-| `<data>/Scripts/` | lists every `.py` and `.vfpy` file in the Scripts menu, by subfolder |
-| `<data>/python/3.11/site-packages/` | adds it to `sys.path`, so `import mytools` works in scripts, plugins and the Python panel |
-| `<data>/Extensions/<kind>/` | holds plugin bundles that `fontlabapp.plugins` loads at launch (see [Plugins](plugins.md)) |
-| `<data>/Encoding/`, `<data>/Codepage/`, `<data>/Actions/`, `<data>/Data/` | encodings, codepages, actions and data files |
+| Folder                                                                    | What FontLab does with it                                                                  |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `<data>/Scripts/`                                                         | lists every `.py` and `.vfpy` file in the Scripts menu, by subfolder                       |
+| `<data>/python/3.11/site-packages/`                                       | adds it to `sys.path`, so `import mytools` works in scripts, plugins and the Python panel  |
+| `<data>/Extensions/<kind>/`                                               | holds plugin bundles that `fontlabapp.plugins` loads at launch (see [Plugins](plugins.md)) |
+| `<data>/Encoding/`, `<data>/Codepage/`, `<data>/Actions/`, `<data>/Data/` | encodings, codepages, actions and data files                                               |
 
 Run `fontlab-instamix env` to see the folder on your machine. Inside FontLab it reports `"in_fontlab": true`.
 

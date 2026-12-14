@@ -33,6 +33,8 @@ def check_id(ext_id: str) -> str:
     if not isinstance(ext_id, str) or not SAFE_ID.match(ext_id) or ".." in ext_id:
         raise LedgerError(f"invalid extension id: {ext_id!r}")
     return ext_id
+
+
 LOG = "install.log"
 
 
@@ -83,7 +85,10 @@ def write(data: Path, record: dict) -> Path:
     _check_file(data, temp)
     temp.write_text(json.dumps(record, indent=2, sort_keys=True), encoding="utf-8")
     temp.replace(path)
-    log(data, {"action": "install", "id": record["id"], "version": record.get("version")})
+    log(
+        data,
+        {"action": "install", "id": record["id"], "version": record.get("version")},
+    )
     return path
 
 
@@ -108,7 +113,10 @@ def records(data: Path) -> list[dict]:
             record = json.loads(path.read_text(encoding="utf-8"))
             check_id(record["id"])
         except (OSError, ValueError, KeyError, TypeError) as error:
-            print(f"instamix: skipping unreadable ledger record {path}: {error}", file=sys.stderr)
+            print(
+                f"instamix: skipping unreadable ledger record {path}: {error}",
+                file=sys.stderr,
+            )
             continue
         found.append(record)
     return sorted(found, key=lambda r: r["id"])

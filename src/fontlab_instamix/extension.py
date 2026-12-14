@@ -77,7 +77,10 @@ def hook_for(folder: Path) -> Path | None:
     root = folder.parent
     for child in root.iterdir():
         lower = child.name.lower()
-        if child.is_file() and lower in (f"install_{folder.name.lower()}.vfpy", "install.vfpy"):
+        if child.is_file() and lower in (
+            f"install_{folder.name.lower()}.vfpy",
+            "install.vfpy",
+        ):
             return child
     return None
 
@@ -115,7 +118,9 @@ class Placement:
         if not self.copy:
             try:
                 os.symlink(source, target, target_is_directory=source.is_dir())
-                self.entries.append({"path": self.rel(target), "kind": "link", "target": str(source)})
+                self.entries.append(
+                    {"path": self.rel(target), "kind": "link", "target": str(source)}
+                )
                 return
             except (OSError, NotImplementedError):
                 pass
@@ -127,7 +132,12 @@ class Placement:
             return
         shutil.copy2(source, target)
         self.entries.append(
-            {"path": self.rel(target), "kind": "copy", "sha256": ledger.sha256(target), "source": str(source)}
+            {
+                "path": self.rel(target),
+                "kind": "copy",
+                "sha256": ledger.sha256(target),
+                "source": str(source),
+            }
         )
 
 
@@ -151,9 +161,17 @@ def sources(folder: Path, pattern: str) -> list[tuple[Path, str]]:
     a file or glob contributes the files themselves.
     """
     pattern = pattern.replace("\\", "/")
-    if ".." in PurePosixPath(pattern).parts or pattern.startswith("/") or ":" in pattern:
+    if (
+        ".." in PurePosixPath(pattern).parts
+        or pattern.startswith("/")
+        or ":" in pattern
+    ):
         raise InstallError(f"'from' must stay inside the extension: {pattern!r}")
-    matches = sorted(folder.glob(pattern)) if any(c in pattern for c in "*?[") else [folder / pattern]
+    matches = (
+        sorted(folder.glob(pattern))
+        if any(c in pattern for c in "*?[")
+        else [folder / pattern]
+    )
     found = []
     for match in matches:
         if match.is_dir():
@@ -164,14 +182,27 @@ def sources(folder: Path, pattern: str) -> list[tuple[Path, str]]:
             found.append((match, match.name))
     if not found:
         raise InstallError(f"'from' {pattern!r} matches nothing in {folder.name}")
-    return [(path, rel) for path, rel in found if not fnmatch.fnmatch(path.name.lower(), manifest.MANIFEST)]
+    return [
+        (path, rel)
+        for path, rel in found
+        if not fnmatch.fnmatch(path.name.lower(), manifest.MANIFEST)
+    ]
 
 
-def plan(folder: Path, info: manifest.Manifest, name: str, data: Path, *, version: str | None = None) -> list[tuple[Path, Path]]:
+def plan(
+    folder: Path,
+    info: manifest.Manifest,
+    name: str,
+    data: Path,
+    *,
+    version: str | None = None,
+) -> list[tuple[Path, Path]]:
     """Return ``(source, target)`` pairs for every file the manifest installs."""
     pairs = []
     for rule in info.install:
-        target_dir = Path(data) / dest.resolve(rule.to, name, info.vars, version=version)
+        target_dir = Path(data) / dest.resolve(
+            rule.to, name, info.vars, version=version
+        )
         for source, rel in sources(folder, rule.source):
             pairs.append((source, target_dir / rel))
     site = env.site_packages(data, version=version)
@@ -179,7 +210,9 @@ def plan(folder: Path, info: manifest.Manifest, name: str, data: Path, *, versio
         check_member(package)
         source = folder / package
         if not source.is_dir() or ".." in PurePosixPath(package).parts:
-            raise InstallError(f"python package {package!r} is not a folder in {folder.name}")
+            raise InstallError(
+                f"python package {package!r} is not a folder in {folder.name}"
+            )
         pairs.append((source, site / source.name))
     targets = [t for _, t in pairs]
     if len(set(targets)) != len(targets):
@@ -211,7 +244,12 @@ def stage(folder: Path, target: Path, data: Path) -> None:
     for leftover in (fresh, old):
         if leftover.exists():
             shutil.rmtree(leftover)
-    shutil.copytree(folder, fresh, symlinks=False, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+    shutil.copytree(
+        folder,
+        fresh,
+        symlinks=False,
+        ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
+    )
     if target.exists():
         target.rename(old)
     fresh.rename(target)
@@ -219,10 +257,17 @@ def stage(folder: Path, target: Path, data: Path) -> None:
         shutil.rmtree(old)
 
 
-def preflight_plugin_migration(data: Path, pairs: list[tuple[Path, Path]], previous: dict | None) -> None:
+def preflight_plugin_migration(
+    data: Path, pairs: list[tuple[Path, Path]], previous: dict | None
+) -> None:
     """Refuse distinct legacy bundles that removal would retain before any writes."""
-    kinds = {"reporters": "Reporter", "filters": "Filter", "tools": "Tool",
-             "palettes": "Palette", "general": "General"}
+    kinds = {
+        "reporters": "Reporter",
+        "filters": "Filter",
+        "tools": "Tool",
+        "palettes": "Palette",
+        "general": "General",
+    }
     roots = set()
     for _, target in pairs:
         parts = target.relative_to(data).parts
@@ -231,46 +276,80 @@ def preflight_plugin_migration(data: Path, pairs: list[tuple[Path, Path]], previ
         suffix = ".fontlab" + kinds[parts[1]].lower()
         if parts[2].endswith(suffix):
             roots.add((data / Path(*parts[:3]), kinds[parts[1]]))
-    entries = {p: entry for entry in (previous or {}).get("entries", [])
-               if (p := _entry_path(data, entry)) is not None}
+    entries = {
+        p: entry
+        for entry in (previous or {}).get("entries", [])
+        if (p := _entry_path(data, entry)) is not None
+    }
     for canonical, kind in roots:
         if not canonical.parent.is_dir():
             continue
-        legacy_name = canonical.name[:-len(kind)] + kind
+        legacy_name = canonical.name[: -len(kind)] + kind
         # Actual directory entries distinguish separate roots from case-insensitive aliases.
         children = {p.name: p for p in canonical.parent.iterdir()}
         legacy = children.get(legacy_name)
-        if legacy is None or (canonical.name not in children and canonical.exists() and legacy.samefile(canonical)):
+        if legacy is None or (
+            canonical.name not in children
+            and canonical.exists()
+            and legacy.samefile(canonical)
+        ):
             continue
         env.require_inside(data, legacy)
-        paths = [legacy, *legacy.rglob("*")] if legacy.is_dir() and not legacy.is_symlink() else [legacy]
+        paths = (
+            [legacy, *legacy.rglob("*")]
+            if legacy.is_dir() and not legacy.is_symlink()
+            else [legacy]
+        )
         for path in paths:
             entry = entries.get(path)
-            if entry is None or entry.get("kind") not in {"dir", "link", "copy"} or not _ours(path, entry):
-                raise InstallError(f"legacy plugin bundle would be retained: {legacy}; preserve or move its owner files before installing {canonical.name}")
+            if (
+                entry is None
+                or entry.get("kind") not in {"dir", "link", "copy"}
+                or not _ours(path, entry)
+            ):
+                raise InstallError(
+                    f"legacy plugin bundle would be retained: {legacy}; preserve or move its owner files before installing {canonical.name}"
+                )
 
 
-
-def preflight_destinations(data: Path, pairs: list[tuple[Path, Path]], previous: dict | None) -> None:
+def preflight_destinations(
+    data: Path, pairs: list[tuple[Path, Path]], previous: dict | None
+) -> None:
     """Report retained destinations before removing any previously installed files."""
-    entries = {path: entry for entry in (previous or {}).get("entries", [])
-               if (path := _entry_path(data, entry)) is not None}
+    entries = {
+        path: entry
+        for entry in (previous or {}).get("entries", [])
+        if (path := _entry_path(data, entry)) is not None
+    }
 
     def removable(path: Path) -> bool:
         entry = entries.get(path)
         if entry is None and (path.exists() or path.is_symlink()):
             # Case-only parent renames can address the same directory on macOS.
-            entry = next((item for recorded, item in entries.items()
-                          if recorded.name == path.name and (recorded.exists() or recorded.is_symlink())
-                          and path.parent.samefile(recorded.parent)), None)
+            entry = next(
+                (
+                    item
+                    for recorded, item in entries.items()
+                    if recorded.name == path.name
+                    and (recorded.exists() or recorded.is_symlink())
+                    and path.parent.samefile(recorded.parent)
+                ),
+                None,
+            )
         if entry is None or not _ours(path, entry):
             return False
         if entry["kind"] != "dir":
             return True
         for child in path.iterdir():
-            if (child.name == "__pycache__" and child.is_dir() and not child.is_symlink()
-                    and all(item.is_file() and not item.is_symlink() and item.suffix == ".pyc"
-                            for item in child.iterdir())):
+            if (
+                child.name == "__pycache__"
+                and child.is_dir()
+                and not child.is_symlink()
+                and all(
+                    item.is_file() and not item.is_symlink() and item.suffix == ".pyc"
+                    for item in child.iterdir()
+                )
+            ):
                 continue
             if not removable(child):
                 return False
@@ -281,13 +360,24 @@ def preflight_destinations(data: Path, pairs: list[tuple[Path, Path]], previous:
         env.require_inside(data, path)
         if not (path.exists() or path.is_symlink()) or removable(path):
             continue
-        actual = "symlink" if path.is_symlink() else "directory" if path.is_dir() else "file"
-        expected = "recorded " + entries[path]["kind"] if path in entries else "unrecorded destination"
-        conflicts.append(f"{path}: {expected}; found {actual} containing retained or changed content")
+        actual = (
+            "symlink" if path.is_symlink() else "directory" if path.is_dir() else "file"
+        )
+        expected = (
+            "recorded " + entries[path]["kind"]
+            if path in entries
+            else "unrecorded destination"
+        )
+        conflicts.append(
+            f"{path}: {expected}; found {actual} containing retained or changed content"
+        )
     if conflicts:
-        raise InstallError("refusing to overwrite install conflicts (existing files were kept):\n" + "\n".join(conflicts)
-                           + "\nMove each conflicting path to a separate backup outside the install destinations, "
-                           "then rerun the installer. Do not delete it; compare and recover your files afterwards.")
+        raise InstallError(
+            "refusing to overwrite install conflicts (existing files were kept):\n"
+            + "\n".join(conflicts)
+            + "\nMove each conflicting path to a separate backup outside the install destinations, "
+            "then rerun the installer. Do not delete it; compare and recover your files afterwards."
+        )
 
 
 def install_folder(
@@ -316,7 +406,9 @@ def install_folder(
     info = manifest.load(folder)
     name = basename(folder)
     if name != info.id:
-        raise InstallError(f"extension folder basename {name!r} must match manifest id {info.id!r}")
+        raise InstallError(
+            f"extension folder basename {name!r} must match manifest id {info.id!r}"
+        )
     version = target.version if target else None
     pairs = plan(folder, info, name, data, version=version)
     generated = generated or []
@@ -337,9 +429,15 @@ def install_folder(
     generated_placement = Placement(data, True)
     generated_dirs = [target for source, target in generated if source.is_dir()]
     record_path = ledger.record_path(data, info.id)
-    ledger_paths = (record_path, record_path.with_suffix(".tmp"), ledger.ledger_dir(data) / ledger.LOG)
+    ledger_paths = (
+        record_path,
+        record_path.with_suffix(".tmp"),
+        ledger.ledger_dir(data) / ledger.LOG,
+    )
     ledger_before = {
-        path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None
+        path: (path.read_bytes(), stat.S_IMODE(path.stat().st_mode))
+        if path.exists()
+        else None
         for path in ledger_paths
     }
     requirement_error = None
@@ -369,12 +467,18 @@ def install_folder(
             library_changed = True
             if editable:
                 with tempfile.TemporaryDirectory(prefix="instamix-stage-") as staging:
-                    shutil.copy2(manifest.find(folder), Path(staging) / manifest.MANIFEST)
+                    shutil.copy2(
+                        manifest.find(folder), Path(staging) / manifest.MANIFEST
+                    )
                     stage(Path(staging), library, data)
             else:
                 stage(folder, library, data)
             for source, destination in pairs:
-                origin = source.resolve() if editable else library / source.relative_to(folder)
+                origin = (
+                    source.resolve()
+                    if editable
+                    else library / source.relative_to(folder)
+                )
                 placement.place(origin, destination)
             for source, destination in generated:
                 generated_placement.place(source, destination)
@@ -386,10 +490,14 @@ def install_folder(
                 "library": placement.rel(library),
                 "requires": list(info.requires),
                 # Intermediate generated parents (e.g. the shared launcher folder) are not owned.
-                "entries": placement.entries + [
-                    entry for entry in generated_placement.entries
-                    if entry["kind"] != "dir" or any(
-                        (data / entry["path"]).is_relative_to(folder) for folder in generated_dirs
+                "entries": placement.entries
+                + [
+                    entry
+                    for entry in generated_placement.entries
+                    if entry["kind"] != "dir"
+                    or any(
+                        (data / entry["path"]).is_relative_to(folder)
+                        for folder in generated_dirs
                     )
                 ],
                 **(fields or {}),
@@ -400,7 +508,11 @@ def install_folder(
 
                     from . import packages
 
-                    requirements = partial(packages.install, target=target) if target else packages.install
+                    requirements = (
+                        partial(packages.install, target=target)
+                        if target
+                        else packages.install
+                    )
                 try:
                     requirements(data, list(info.requires))
                 except Exception as error:  # noqa: BLE001 - commit partial install before re-raising
@@ -415,7 +527,11 @@ def install_folder(
                     _remove_tree(data, library)
                 if backup.exists():
                     backup.rename(library)
-            restore_modes = {path: mode for path, mode in directory_modes.items() if not path.exists()}
+            restore_modes = {
+                path: mode
+                for path, mode in directory_modes.items()
+                if not path.exists()
+            }
             restore_entries(data, list(reversed(removed)))
             # Restore restrictive directory permissions only after all descendants exist.
             for path, mode in reversed(restore_modes.items()):
@@ -432,7 +548,9 @@ def install_folder(
         if backup.exists():
             _remove_tree(data, backup)
     if requirement_error is not None:
-        requirement_error.installed_records = getattr(requirement_error, "installed_records", []) + [record]
+        requirement_error.installed_records = getattr(
+            requirement_error, "installed_records", []
+        ) + [record]
         raise requirement_error
     return record
 
@@ -445,7 +563,9 @@ def generated_entries(data: Path, paths: list[Path]) -> list[dict]:
         if Path(path).is_dir():
             entries.append({"path": rel, "kind": "dir"})
         else:
-            entries.append({"path": rel, "kind": "copy", "sha256": ledger.sha256(Path(path))})
+            entries.append(
+                {"path": rel, "kind": "copy", "sha256": ledger.sha256(Path(path))}
+            )
     return entries
 
 
@@ -473,29 +593,51 @@ def install(
             records, hooks = [], []
             try:
                 for folder in unpack(path, Path(temp)):
-                    records.append(install_folder(folder, data, copy=copy, requirements=requirements, target=target))
+                    records.append(
+                        install_folder(
+                            folder,
+                            data,
+                            copy=copy,
+                            requirements=requirements,
+                            target=target,
+                        )
+                    )
                     hook = hook_for(folder)
                     if hook and hook not in hooks:
                         hooks.append(hook)
             except Exception as error:
-                error.installed_records = records + getattr(error, "installed_records", [])
+                error.installed_records = records + getattr(
+                    error, "installed_records", []
+                )
                 raise
             for hook in hooks if run_hooks else []:
                 try:
                     runpy.run_path(str(hook), run_name="__main__")
                 except Exception as error:  # noqa: BLE001 - the install itself succeeded
-                    print(f"instamix: hook {hook.name} failed: {error}", file=sys.stderr)
+                    print(
+                        f"instamix: hook {hook.name} failed: {error}", file=sys.stderr
+                    )
             return records
     if path.is_dir() and is_ext(path):
-        return [install_folder(path, data, copy=copy, requirements=requirements, target=target)]
-    raise InstallError(f"not a {EXT} folder, its {manifest.MANIFEST}, or {ZIP} file: {path}")
+        return [
+            install_folder(
+                path, data, copy=copy, requirements=requirements, target=target
+            )
+        ]
+    raise InstallError(
+        f"not a {EXT} folder, its {manifest.MANIFEST}, or {ZIP} file: {path}"
+    )
 
 
 def _ours(path: Path, entry: dict) -> bool:
     if entry["kind"] == "link":
         return path.is_symlink() and os.readlink(path) == entry["target"]
     if entry["kind"] == "copy":
-        return path.is_file() and not path.is_symlink() and ledger.sha256(path) == entry["sha256"]
+        return (
+            path.is_file()
+            and not path.is_symlink()
+            and ledger.sha256(path) == entry["sha256"]
+        )
     return path.is_dir() and not path.is_symlink()
 
 
@@ -506,7 +648,13 @@ def inside(data: Path, path: Path) -> bool:
 
 def _entry_path(data: Path, entry: dict) -> Path | None:
     rel = str(entry.get("path", ""))
-    if not rel or PurePosixPath(rel).is_absolute() or ".." in PurePosixPath(rel).parts or ":" in rel or "\\" in rel:
+    if (
+        not rel
+        or PurePosixPath(rel).is_absolute()
+        or ".." in PurePosixPath(rel).parts
+        or ":" in rel
+        or "\\" in rel
+    ):
         return None
     path = Path(data) / rel
     return path if inside(data, path) else None
@@ -534,7 +682,11 @@ def _remove_tracked(data: Path, entries: list[dict]) -> list[dict]:
     removed = []
     for entry in reversed(entries):
         path = _entry_path(data, entry)
-        if path is None or not (path.exists() or path.is_symlink()) or not _ours(path, entry):
+        if (
+            path is None
+            or not (path.exists() or path.is_symlink())
+            or not _ours(path, entry)
+        ):
             continue
         if entry["kind"] == "dir":
             _drop_bytecode(path)
@@ -581,7 +733,9 @@ def remove_entries(data: Path, entries: list[dict]) -> list[str]:
     kept = []
     for entry in entries:
         path = _entry_path(data, entry)
-        if id(entry) not in removed and (path is None or path.exists() or path.is_symlink()):
+        if id(entry) not in removed and (
+            path is None or path.exists() or path.is_symlink()
+        ):
             kept.append(str(entry.get("path")))
     return kept
 
@@ -596,7 +750,11 @@ def restore_entries(data: Path, entries: list[dict]) -> None:
             if entry["kind"] == "dir":
                 path.mkdir()
             elif entry["kind"] == "link":
-                os.symlink(entry["target"], path, target_is_directory=Path(entry["target"]).is_dir())
+                os.symlink(
+                    entry["target"],
+                    path,
+                    target_is_directory=Path(entry["target"]).is_dir(),
+                )
             elif entry.get("source") and Path(entry["source"]).is_file():
                 shutil.copy2(entry["source"], path)
         except OSError as error:
@@ -631,11 +789,15 @@ def uninstall(ext_id: str, data: Path | None = None) -> list[str]:
     if record.get("init_script"):
         from . import initscript
 
-        initscript.update(data, remove=True)  # before files go, so the hook never dangles
+        initscript.update(
+            data, remove=True
+        )  # before files go, so the hook never dangles
     kept = uninstall_links(data, record)
     library = library_path(data, ext_id)
     if record.get("library") not in (None, Path(library).relative_to(data).as_posix()):
-        raise InstallError(f"ledger for {ext_id} names an unexpected Library path: {record.get('library')!r}")
+        raise InstallError(
+            f"ledger for {ext_id} names an unexpected Library path: {record.get('library')!r}"
+        )
     if library.exists() or library.is_symlink():
         _remove_tree(data, library)
     ledger.remove(data, ext_id)

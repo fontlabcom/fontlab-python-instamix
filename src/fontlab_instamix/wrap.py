@@ -19,7 +19,9 @@ SCRIPT_SUFFIXES = (".py", ".vfpy")
 def slug(text: str) -> str:
     """Lowercase id part from free text."""
     value = re.sub(r"[^a-z0-9-]+", "-", text.lower()).strip("-")
-    return value if value and value[0].isalpha() else f"x{value}" if value else "extension"
+    return (
+        value if value and value[0].isalpha() else f"x{value}" if value else "extension"
+    )
 
 
 def make_folder(
@@ -52,10 +54,17 @@ def make_folder(
     scripts = folder / "scripts"
     scripts.mkdir(parents=True)
     if source.is_dir():
-        shutil.copytree(source, scripts, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+        shutil.copytree(
+            source,
+            scripts,
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
+        )
     else:
         shutil.copy2(source, scripts / source.name)
-    (folder / manifest.MANIFEST).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    (folder / manifest.MANIFEST).write_text(
+        json.dumps(data, indent=2) + "\n", encoding="utf-8"
+    )
     return folder
 
 
@@ -68,21 +77,32 @@ def make_zip(folders: list[Path], zip_path: Path) -> Path:
     for folder in folders:
         item = manifest.load(folder)
         root = folder.name.casefold()
-        if folder.name[:-len(".fontlabext")] != item.id or folder.suffix.casefold() != ".fontlabext":
+        if (
+            folder.name[: -len(".fontlabext")] != item.id
+            or folder.suffix.casefold() != ".fontlabext"
+        ):
             raise ValueError("extension root must match its manifest id")
         if item.id.casefold() in ids or root in roots:
             raise ValueError("duplicate extension id or root")
         ids.add(item.id.casefold())
         roots.add(root)
     zip_path = Path(zip_path)
-    with tempfile.TemporaryDirectory(prefix=".instamix-pack-", dir=zip_path.parent) as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix=".instamix-pack-", dir=zip_path.parent
+    ) as temporary:
         staged = Path(temporary) / "archive.zip"
         with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as archive:
             for folder in folders:
                 for path in sorted(folder.rglob("*")):
-                    if "__pycache__" in path.parts or path.name == ".DS_Store" or path.is_dir():
+                    if (
+                        "__pycache__" in path.parts
+                        or path.name == ".DS_Store"
+                        or path.is_dir()
+                    ):
                         continue
-                    archive.write(path, (Path(folder.name) / path.relative_to(folder)).as_posix())
+                    archive.write(
+                        path, (Path(folder.name) / path.relative_to(folder)).as_posix()
+                    )
         staged.replace(zip_path)
     return zip_path
 

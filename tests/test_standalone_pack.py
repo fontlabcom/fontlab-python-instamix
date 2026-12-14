@@ -1,5 +1,6 @@
 # this_file: tests/test_standalone_pack.py
 """Owned wheel/bootstrap and multi-extension packaging regressions."""
+
 import io
 import json
 from pathlib import Path
@@ -40,7 +41,9 @@ def namespace(tmp_path, monkeypatch):
     return ns
 
 
-def local_wheel(tmp_path, gui="def message(text):\n    print('fixture GUI: ' + text)\n"):
+def local_wheel(
+    tmp_path, gui="def message(text):\n    print('fixture GUI: ' + text)\n"
+):
     path = tmp_path / "dist" / "fontlab_python_instamix-1.2.3-py3-none-any.whl"
     path.parent.mkdir()
     path.write_bytes(wheel(gui))
@@ -65,7 +68,9 @@ assert importlib.metadata.version('fontlab-python-instamix') == '1.2.3'
 
 
 @pytest.mark.parametrize("failure", ["download", "digest", "replace"])
-def test_bootstrap_failure_preserves_package_link_and_metadata(tmp_path, monkeypatch, failure):
+def test_bootstrap_failure_preserves_package_link_and_metadata(
+    tmp_path, monkeypatch, failure
+):
     ns = namespace(tmp_path, monkeypatch)
     site = ns["site"]()
     site.mkdir(parents=True)
@@ -79,18 +84,35 @@ def test_bootstrap_failure_preserves_package_link_and_metadata(tmp_path, monkeyp
     if failure == "replace":
         local_wheel(tmp_path)
         original = Path.rename
+
         def fail(self, target):
             if self.parent.name == "new" and self.name == "fontlab_instamix":
                 raise OSError("replace failure")
             return original(self, target)
+
         monkeypatch.setattr(Path, "rename", fail)
     else:
+
         def response(url, timeout):
             if failure == "download":
                 raise OSError("offline")
             if url == "wheel":
                 return io.BytesIO(wheel())
-            return io.BytesIO(json.dumps({"urls": [{"packagetype": "bdist_wheel", "filename": "x-py3-none-any.whl", "url": "wheel", "digests": {"sha256": "0" * 64}}]}).encode())
+            return io.BytesIO(
+                json.dumps(
+                    {
+                        "urls": [
+                            {
+                                "packagetype": "bdist_wheel",
+                                "filename": "x-py3-none-any.whl",
+                                "url": "wheel",
+                                "digests": {"sha256": "0" * 64},
+                            }
+                        ]
+                    }
+                ).encode()
+            )
+
         monkeypatch.setattr(ns["urllib"].request, "urlopen", response)
     with pytest.raises((OSError, RuntimeError)):
         ns["ensure"](force=True)
@@ -103,7 +125,10 @@ def test_bootstrap_failure_preserves_package_link_and_metadata(tmp_path, monkeyp
 def folders(tmp_path):
     source = tmp_path / "owned.py"
     source.write_text("# Owned test fixture\n")
-    return [wrap.make_folder(source, tmp_path, "com.example." + name) for name in ("first", "second")]
+    return [
+        wrap.make_folder(source, tmp_path, "com.example." + name)
+        for name in ("first", "second")
+    ]
 
 
 def test_pack_two_extensions_install_and_uninstall_independently(tmp_path):
@@ -121,7 +146,9 @@ def test_pack_two_extensions_install_and_uninstall_independently(tmp_path):
     assert len(entry.read_text().splitlines()) == 2
 
 
-@pytest.mark.parametrize("invalid", ["duplicate", "mismatch", "manifest", "empty", "write"])
+@pytest.mark.parametrize(
+    "invalid", ["duplicate", "mismatch", "manifest", "empty", "write"]
+)
 def test_invalid_pack_preserves_previous_output(tmp_path, monkeypatch, invalid):
     roots = folders(tmp_path)
     output = tmp_path / "both.fontlabextz"
@@ -137,8 +164,10 @@ def test_invalid_pack_preserves_previous_output(tmp_path, monkeypatch, invalid):
     elif invalid == "empty":
         roots = []
     else:
+
         def fail(*args, **kwargs):
             raise OSError("write failure")
+
         monkeypatch.setattr(zipfile.ZipFile, "write", fail)
     with pytest.raises((ValueError, OSError)):
         wrap.make_zip(roots, output)
@@ -147,12 +176,18 @@ def test_invalid_pack_preserves_previous_output(tmp_path, monkeypatch, invalid):
 
 def test_templates_are_generated_from_one_source():
     source = (ROOT / "src/fontlab_instamix/stub_install.vfpy").read_text()
-    assert stub.text() == source.replace("this_file: src/fontlab_instamix/stub_install.vfpy", "this_file: stub/install.vfpy")
-    assert (ROOT / "install.vfpy").read_text() == source.replace("this_file: src/fontlab_instamix/stub_install.vfpy", "this_file: install.vfpy").replace("SELF_INSTALL = False", "SELF_INSTALL = True")
+    assert stub.text() == source.replace(
+        "this_file: src/fontlab_instamix/stub_install.vfpy",
+        "this_file: stub/install.vfpy",
+    )
+    assert (ROOT / "install.vfpy").read_text() == source.replace(
+        "this_file: src/fontlab_instamix/stub_install.vfpy", "this_file: install.vfpy"
+    ).replace("SELF_INSTALL = False", "SELF_INSTALL = True")
 
 
 def test_site_uses_live_python_version_and_rejects_escape(tmp_path, monkeypatch):
     import types
+
     ns = namespace(tmp_path, monkeypatch)
     monkeypatch.setitem(sys.modules, "fontlab", types.SimpleNamespace())
     site = ns["site"]()
@@ -188,7 +223,10 @@ def test_pack_namespace_case_refused_and_suffix_case_supported(tmp_path):
     supported = wrong.with_name("com.example.first.FONTLABEXT")
     wrong.rename(supported)
     wrap.make_zip([supported], output)
-    assert extension.install(output, tmp_path / "data", copy=True)[0]["id"] == "com.example.first"
+    assert (
+        extension.install(output, tmp_path / "data", copy=True)[0]["id"]
+        == "com.example.first"
+    )
 
 
 def test_incomplete_runtime_wheel_restores_prior_installation(tmp_path, monkeypatch):
@@ -201,7 +239,11 @@ def test_incomplete_runtime_wheel_restores_prior_installation(tmp_path, monkeypa
     old.mkdir()
     (old / "METADATA").write_bytes(b"prior metadata")
     local_wheel(tmp_path, gui="message = None\n")
-    saved = {k: v for k, v in sys.modules.items() if k == "fontlab_instamix" or k.startswith("fontlab_instamix.")}
+    saved = {
+        k: v
+        for k, v in sys.modules.items()
+        if k == "fontlab_instamix" or k.startswith("fontlab_instamix.")
+    }
     try:
         with pytest.raises(ImportError, match="gui.message"):
             ns["ensure"](force=True)
@@ -217,14 +259,27 @@ def test_actual_standalone_entry_executes_complete_wheel(tmp_path, monkeypatch):
     installer.write_text((ROOT / "install.vfpy").read_text())
     local_wheel(tmp_path)
     monkeypatch.setenv("FONTLAB_DATA_DIR", str(tmp_path / "data"))
-    result = subprocess.run([sys.executable, "-I", "-c", "import runpy,sys;runpy.run_path(sys.argv[1])", str(installer)], check=True, text=True, capture_output=True)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import runpy,sys;runpy.run_path(sys.argv[1])",
+            str(installer),
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
     assert "fixture GUI: Installed fontlab-instamix" in result.stdout
 
 
 def test_reused_project_copy_requires_callable_install_project(tmp_path, monkeypatch):
     from types import SimpleNamespace
+
     ns = namespace(tmp_path, monkeypatch)
     ns["SELF_INSTALL"] = False
+
     def imported(name):
         if name == "fontlab":
             raise ImportError(name)
@@ -233,9 +288,14 @@ def test_reused_project_copy_requires_callable_install_project(tmp_path, monkeyp
         if name.endswith(".bootstrap"):
             return SimpleNamespace(install_project=None)
         return SimpleNamespace()
-    ns["importlib"] = SimpleNamespace(import_module=imported, invalidate_caches=lambda: None)
+
+    ns["importlib"] = SimpleNamespace(
+        import_module=imported, invalidate_caches=lambda: None
+    )
+
     def refused(target):
         raise OSError("fallback attempted")
+
     ns["download"] = refused
     with pytest.raises(OSError, match="fallback attempted"):
         ns["ensure"]()
@@ -244,21 +304,39 @@ def test_reused_project_copy_requires_callable_install_project(tmp_path, monkeyp
 @pytest.mark.parametrize("capability", ["", "preflight_plugin_migration = None\n"])
 def test_old_installed_runtime_requires_replacement(tmp_path, monkeypatch, capability):
     from types import SimpleNamespace
+
     ns = namespace(tmp_path, monkeypatch)
+
     def imported(name):
         if name.endswith(".extension"):
-            return SimpleNamespace() if not capability else SimpleNamespace(preflight_plugin_migration=None)
-        return SimpleNamespace(message=lambda text: None, install_project=lambda path: None)
-    ns["importlib"] = SimpleNamespace(import_module=imported, invalidate_caches=lambda: None)
+            return (
+                SimpleNamespace()
+                if not capability
+                else SimpleNamespace(preflight_plugin_migration=None)
+            )
+        return SimpleNamespace(
+            message=lambda text: None, install_project=lambda path: None
+        )
+
+    ns["importlib"] = SimpleNamespace(
+        import_module=imported, invalidate_caches=lambda: None
+    )
+
     def unavailable(target):
         raise OSError("replacement unavailable; no deployment")
+
     ns["download"] = unavailable
     with pytest.raises(OSError, match="no deployment"):
         ns["ensure"]()
 
 
-@pytest.mark.parametrize("module, capability", [("extension", "preflight_plugin_migration"), ("bootstrap", "_legacy_rollback")])
-def test_new_wheel_without_migration_api_restores_prior_modules_and_files(tmp_path, monkeypatch, module, capability):
+@pytest.mark.parametrize(
+    "module, capability",
+    [("extension", "preflight_plugin_migration"), ("bootstrap", "_legacy_rollback")],
+)
+def test_new_wheel_without_migration_api_restores_prior_modules_and_files(
+    tmp_path, monkeypatch, module, capability
+):
     ns = namespace(tmp_path, monkeypatch)
     site = ns["site"]()
     package = site / "fontlab_instamix"
@@ -269,30 +347,57 @@ def test_new_wheel_without_migration_api_restores_prior_modules_and_files(tmp_pa
     metadata.write_bytes(b"previous genuine version metadata")
     payload = wheel()
     buffer = io.BytesIO()
-    with zipfile.ZipFile(io.BytesIO(payload)) as old, zipfile.ZipFile(buffer, "w") as new:
+    with (
+        zipfile.ZipFile(io.BytesIO(payload)) as old,
+        zipfile.ZipFile(buffer, "w") as new,
+    ):
         for member in old.infolist():
-            new.writestr(member, "" if member.filename.endswith(f"/{module}.py") else old.read(member.filename))
+            new.writestr(
+                member,
+                ""
+                if member.filename.endswith(f"/{module}.py")
+                else old.read(member.filename),
+            )
     path = local_wheel(tmp_path)
     path.write_bytes(buffer.getvalue())
-    saved = {k: v for k, v in sys.modules.items() if k == "fontlab_instamix" or k.startswith("fontlab_instamix.")}
+    saved = {
+        k: v
+        for k, v in sys.modules.items()
+        if k == "fontlab_instamix" or k.startswith("fontlab_instamix.")
+    }
     with pytest.raises(ImportError, match=capability):
         ns["ensure"](force=True)
     assert all(sys.modules[k] is v for k, v in saved.items())
     assert (package / "__init__.py").read_text() == "PREVIOUS = True\n"
     assert metadata.read_bytes() == b"previous genuine version metadata"
-    assert sorted(p.name for p in site.iterdir()) == ["fontlab_instamix", metadata.parent.name]
+    assert sorted(p.name for p in site.iterdir()) == [
+        "fontlab_instamix",
+        metadata.parent.name,
+    ]
 
 
 def test_runtime_without_legacy_transaction_requires_replacement(tmp_path, monkeypatch):
     from types import SimpleNamespace
+
     ns = namespace(tmp_path, monkeypatch)
+
     def imported(name):
         if name.endswith(".extension"):
-            return SimpleNamespace(preflight_plugin_migration=lambda *args: None, preflight_destinations=lambda *args: None)
-        return SimpleNamespace(message=lambda text: None, install_project=lambda path: None)
-    ns["importlib"] = SimpleNamespace(import_module=imported, invalidate_caches=lambda: None)
+            return SimpleNamespace(
+                preflight_plugin_migration=lambda *args: None,
+                preflight_destinations=lambda *args: None,
+            )
+        return SimpleNamespace(
+            message=lambda text: None, install_project=lambda path: None
+        )
+
+    ns["importlib"] = SimpleNamespace(
+        import_module=imported, invalidate_caches=lambda: None
+    )
+
     def unavailable(target):
         raise OSError("replacement unavailable; legacy deployment refused")
+
     ns["download"] = unavailable
     with pytest.raises(OSError, match="legacy deployment refused"):
         ns["ensure"]()

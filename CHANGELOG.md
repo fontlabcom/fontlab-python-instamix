@@ -53,7 +53,6 @@ this_file: CHANGELOG.md
   caller checks and independent review supplement this incomplete graph evidence.
   Native checks, release and consumer rollout remain separate gates.
 
-
 ## 2026-11-17 — Downloads work when FontLab's Python has no root certificates (Issue 259 follow-ups)
 
 FontLab 9 for macOS ships a Python with no root certificates, so every HTTPS
@@ -233,8 +232,6 @@ c676c7cad2f87556edacd98c6da6b000f9dfbfe0, its GitHub/PyPI artifact identity and
 all six released-wheel legacy-preservation fixtures. Updated consumer-stub
 readiness/delivery, native and Windows qualification remain separate.
 
-
-
 ## 2026-11-17 — Managed plugin migration safety
 
 - Refuse distinct title-case plugin bundles with changed or unowned contents
@@ -249,7 +246,9 @@ readiness/delivery, native and Windows qualification remain separate.
 ## Unreleased
 
 - Package five plugin kinds from explicitly described Python drafts into canonical lowercase inner bundles; validate metadata before writes, preserve source/licence bytes and reuse agreeing plugin.json without executing drafts.
+
 - Add plugin options to `wrap` and `wrap.make_plugin`; copied and linked archive installation retain the required kind-folder parent inside Library.
+
 - Add lazy PythonQt multiple archive/manifest selection, folder selection and `gui.install_selected`, with cancellation and per-path partial-failure reports, including committed extensions in a partly failed ZIP. Archive exceptions retain their original identity and expose `installed_records`. Existing message reports remain print-only.
 
 - Install and uninstall reports no longer open modal dialogs. `gui.message` now only prints, so inside FontLab the report goes to the Output panel. The uninstall Yes/No confirmation is unchanged.
@@ -302,6 +301,7 @@ and released installation remain unverified. Task evidence:
 ## Unreleased
 
 - Stage checkout metadata and uninstall launchers before changing the install. Restore installed copy bytes, links, tracked directory permissions, Library and ledger bytes/permissions after placement or ledger-write failure, including generated records without source paths. Preserve modified launchers and unrelated metadata; retain the explicit requires_failed partial-install contract. Fifteen focused offline regressions pass, including custom file/directory permissions; the preceding complete 268-test arm64 Python 3.11 suite passed.
+
 - Cache the download test fixture's archive bytes so payload and checksum cannot differ across a gzip timestamp boundary.
 
 - Refuse escaped destination directory links and linked Library staging or ledger files before changing installs. Preserve symlinked data roots, internal directory links and editable package links. Reject absolute/traversing source declarations while retaining bootstrap source links; offline rollback checks cover ordinary deployed files.

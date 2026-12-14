@@ -6,13 +6,13 @@ this_file: src_docs/md/plugins.md
 
 A plugin is a folder bundle that FontLab loads at launch through the `fontlabapp.plugins` framework of [fontlab-fontlabapp](https://github.com/fontlabcom/fontlab-fontlabapp). The bundle's name ends in its kind, and it lives in the matching `<data>/Extensions/` subfolder:
 
-| Kind | Folder | Bundle suffix | Base class |
-| --- | --- | --- | --- |
+| Kind       | Folder      | Bundle suffix      | Base class |
+| ---------- | ----------- | ------------------ | ---------- |
 | `reporter` | `reporters` | `.fontlabReporter` | `Reporter` |
-| `filter` | `filters` | `.fontlabFilter` | `Filter` |
-| `tool` | `tools` | `.fontlabTool` | `Tool` |
-| `palette` | `palettes` | `.fontlabPalette` | `Palette` |
-| `general` | `general` | `.fontlabGeneral` | `General` |
+| `filter`   | `filters`   | `.fontlabFilter`   | `Filter`   |
+| `tool`     | `tools`     | `.fontlabTool`     | `Tool`     |
+| `palette`  | `palettes`  | `.fontlabPalette`  | `Palette`  |
+| `general`  | `general`   | `.fontlabGeneral`  | `General`  |
 
 [fontlab-python-plugmix](https://github.com/fontlabcom/fontlab-python-plugmix) holds working examples of each kind.
 

@@ -31,7 +31,9 @@ def test_data_dir_when_fontlab_prefs_then_used(tmp_path, monkeypatch):
 
 def test_data_dir_when_attribute_pref_then_used(tmp_path, monkeypatch):
     monkeypatch.delenv(env.DATA_ENV, raising=False)
-    fake = types.SimpleNamespace(flPreferences=lambda: types.SimpleNamespace(dataPathDefault=str(tmp_path)))
+    fake = types.SimpleNamespace(
+        flPreferences=lambda: types.SimpleNamespace(dataPathDefault=str(tmp_path))
+    )
     monkeypatch.setitem(sys.modules, "fontlab", fake)
     assert env.data_dir() == tmp_path
 

@@ -54,7 +54,9 @@ def test_uninstall_when_installed_then_removes_exactly_ours(data, example):
     assert (data / "Scripts").is_dir() and (data / "Encoding").is_dir()
     assert not (data / "Scripts" / "com.example.hello").exists()
     assert not (data / "Encoding" / "com.example.hello").exists()
-    assert not (data / "Extensions" / "Library" / "com.example.hello.fontlabext").exists()
+    assert not (
+        data / "Extensions" / "Library" / "com.example.hello.fontlabext"
+    ).exists()
     assert ledger.read(data, "com.example.hello") is None
 
 
@@ -134,7 +136,9 @@ def test_install_when_case_insensitive_folder_suffix_then_ok(data, example):
     assert record["id"] == "com.example.hello"
 
 
-def test_install_when_packages_and_requires_then_site_linked_and_uv_called(data, tmp_path):
+def test_install_when_packages_and_requires_then_site_linked_and_uv_called(
+    data, tmp_path
+):
     folder = tmp_path / "com.example.pkg.fontlabext"
     (folder / "src" / "mypkg").mkdir(parents=True)
     (folder / "src" / "mypkg" / "__init__.py").write_text("X = 1\n")
@@ -143,9 +147,13 @@ def test_install_when_packages_and_requires_then_site_linked_and_uv_called(data,
         ' "python": {"packages": ["src/mypkg"], "requires": ["fonttools>=4"]}}'
     )
     calls = []
-    extension.install(folder, data, requirements=lambda d, specs: calls.append(list(specs)))
+    extension.install(
+        folder, data, requirements=lambda d, specs: calls.append(list(specs))
+    )
     assert calls == [["fonttools>=4"]]
-    assert (data / "python" / "3.11" / "site-packages" / "mypkg" / "__init__.py").is_file()
+    assert (
+        data / "python" / "3.11" / "site-packages" / "mypkg" / "__init__.py"
+    ).is_file()
     extension.uninstall("com.example.pkg", data)
     assert not (data / "python" / "3.11" / "site-packages" / "mypkg").exists()
 
@@ -178,7 +186,9 @@ def test_install_when_reinstall_fails_then_old_state_restored(data, example):
     assert ledger.read(data, "com.example.hello") == before
     assert (data / "Scripts" / "com.example.hello" / "Extra.py").read_text() == "theirs"
     assert not list((data / "Extensions" / "Library").glob("*.prev"))
-    assert extension.uninstall("com.example.hello", data) == ["Scripts/com.example.hello"]
+    assert extension.uninstall("com.example.hello", data) == [
+        "Scripts/com.example.hello"
+    ]
     assert not script.exists()
 
 
@@ -198,7 +208,11 @@ def test_uninstall_when_ledger_paths_escape_then_outside_untouched(data, tmp_pat
         "id": "com.example.evil",
         "library": "../outside",
         "entries": [
-            {"path": "../outside/keep/f.txt", "kind": "copy", "sha256": ledger.sha256(outside / "keep" / "f.txt")},
+            {
+                "path": "../outside/keep/f.txt",
+                "kind": "copy",
+                "sha256": ledger.sha256(outside / "keep" / "f.txt"),
+            },
             {"path": str(outside / "keep"), "kind": "dir"},
         ],
     }
@@ -208,7 +222,9 @@ def test_uninstall_when_ledger_paths_escape_then_outside_untouched(data, tmp_pat
     assert (outside / "keep" / "f.txt").read_text() == "x"
 
 
-def test_uninstall_when_library_is_symlink_then_target_untouched(data, example, tmp_path):
+def test_uninstall_when_library_is_symlink_then_target_untouched(
+    data, example, tmp_path
+):
     extension.install(example, data, copy=True, requirements=_no_reqs)
     library = data / "Extensions" / "Library" / "com.example.hello.fontlabext"
     elsewhere = tmp_path / "elsewhere"
@@ -244,7 +260,9 @@ def test_install_when_requirements_fail_then_ledger_still_written(data, tmp_path
 
 
 @pytest.mark.parametrize("filename", ["manifest.fontlabextj", "MANIFEST.FONTLABEXTJ"])
-def test_install_when_manifest_selected_then_parent_identity_preserved(data, example, filename):
+def test_install_when_manifest_selected_then_parent_identity_preserved(
+    data, example, filename
+):
     folder = example
     selected = folder / filename
     (folder / "manifest.fontlabextj").rename(selected)
@@ -254,7 +272,9 @@ def test_install_when_manifest_selected_then_parent_identity_preserved(data, exa
     assert (data / "Scripts" / "com.example.hello" / "Hello.py").is_file()
 
 
-@pytest.mark.parametrize("filename", ["other.fontlabextj", "manifest.json", "missing.fontlabextj"])
+@pytest.mark.parametrize(
+    "filename", ["other.fontlabextj", "manifest.json", "missing.fontlabextj"]
+)
 def test_install_when_wrong_manifest_filename_then_rejected(data, example, filename):
     selected = example / filename
     if not filename.startswith("missing"):
@@ -273,7 +293,9 @@ def test_install_when_manifest_outside_extension_folder_then_rejected(data, exam
 
 
 @pytest.mark.parametrize("entry", ["folder", "manifest", "archive"])
-def test_public_api_when_data_omitted_then_uses_environment(data, example, tmp_path, entry):
+def test_public_api_when_data_omitted_then_uses_environment(
+    data, example, tmp_path, entry
+):
     import fontlab_instamix as im
 
     source = example
@@ -291,7 +313,9 @@ def test_public_api_when_data_omitted_then_uses_environment(data, example, tmp_p
     assert not (data / "Scripts" / "com.example.hello").exists()
 
 
-def test_public_api_when_data_explicit_then_overrides_environment(data, example, tmp_path):
+def test_public_api_when_data_explicit_then_overrides_environment(
+    data, example, tmp_path
+):
     import fontlab_instamix as im
 
     explicit = tmp_path / "explicit"

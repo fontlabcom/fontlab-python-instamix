@@ -39,16 +39,22 @@ def test_read_project_when_no_table_then_error(tmp_path):
 
 def test_install_project_when_sibling_dep_then_both_installed(data, tmp_path):
     _project(tmp_path / "proj-b", "proj-b", "com.example.projb")
-    root = _project(tmp_path / "proj-a", "proj-a", "com.example.proja", ["proj-b>=1", "fonttools"])
+    root = _project(
+        tmp_path / "proj-a", "proj-a", "com.example.proja", ["proj-b>=1", "fonttools"]
+    )
     calls = []
     records = bootstrap.install_project(
-        root / "install.vfpy", data, requirements=lambda d, specs: calls.append(list(specs))
+        root / "install.vfpy",
+        data,
+        requirements=lambda d, specs: calls.append(list(specs)),
     )
     assert [r["id"] for r in records] == ["com.example.projb", "com.example.proja"]
     assert calls == [["fonttools"]]
     site = data / "python" / "3.11" / "site-packages"
     assert (site / "proj_a" / "__init__.py").is_file()
-    assert (data / "Scripts" / "proj-a.py").is_file()  # top-level Scripts/ maps onto FontLab Scripts
+    assert (
+        data / "Scripts" / "proj-a.py"
+    ).is_file()  # top-level Scripts/ maps onto FontLab Scripts
     if sys.platform != "win32":
         assert (site / "proj_a").resolve() == (root / "src" / "proj_a").resolve()
     extension.uninstall("com.example.proja", data)
@@ -85,8 +91,14 @@ def test_cli_when_ext_cycle_then_ok(data, example, capsys):
     assert cli.main(["--data-dir", str(data), "ext", "install", str(example)]) == 0
     assert cli.main(["--data-dir", str(data), "ext", "list"]) == 0
     assert "com.example.hello" in capsys.readouterr().out
-    assert cli.main(["--data-dir", str(data), "ext", "uninstall", "com.example.hello"]) == 0
-    assert cli.main(["--data-dir", str(data), "ext", "uninstall", "com.example.hello"]) == 1
+    assert (
+        cli.main(["--data-dir", str(data), "ext", "uninstall", "com.example.hello"])
+        == 0
+    )
+    assert (
+        cli.main(["--data-dir", str(data), "ext", "uninstall", "com.example.hello"])
+        == 1
+    )
 
 
 def test_cli_when_env_then_json(data, capsys):
@@ -101,19 +113,27 @@ def test_gui_when_no_pythonqt_then_console(capsys):
     assert "hi" in capsys.readouterr().out
 
 
-def test_install_project_when_neighbour_has_no_install_table_then_left_to_uv(data, tmp_path):
+def test_install_project_when_neighbour_has_no_install_table_then_left_to_uv(
+    data, tmp_path
+):
     other = tmp_path / "typerig"
     other.mkdir()
     (other / "install.vfpy").write_text("")
-    (other / "pyproject.toml").write_text('[project]\nname = "typerig"\nversion = "1"\n')
+    (other / "pyproject.toml").write_text(
+        '[project]\nname = "typerig"\nversion = "1"\n'
+    )
     bad = tmp_path / "broken"
     bad.mkdir()
     (bad / "install.vfpy").write_text("")
     (bad / "pyproject.toml").write_text("not [valid toml")
-    root = _project(tmp_path / "proj-a", "proj-a", "com.example.proja", ["typerig>=1", "broken"])
+    root = _project(
+        tmp_path / "proj-a", "proj-a", "com.example.proja", ["typerig>=1", "broken"]
+    )
     calls = []
     records = bootstrap.install_project(
-        root / "install.vfpy", data, requirements=lambda d, specs: calls.append(list(specs))
+        root / "install.vfpy",
+        data,
+        requirements=lambda d, specs: calls.append(list(specs)),
     )
     assert [r["id"] for r in records] == ["com.example.proja"]
     assert calls == [["typerig>=1", "broken"]]
@@ -122,14 +142,19 @@ def test_install_project_when_neighbour_has_no_install_table_then_left_to_uv(dat
 
 def test_sibling_when_folder_name_differs_then_matches_project_name(tmp_path):
     _project(tmp_path / "checkout-x", "Proj_X.lib", "com.example.projx")
-    assert bootstrap._sibling(tmp_path, "proj-x-lib", skip=tmp_path / "proj-a") == tmp_path / "checkout-x"
+    assert (
+        bootstrap._sibling(tmp_path, "proj-x-lib", skip=tmp_path / "proj-a")
+        == tmp_path / "checkout-x"
+    )
 
 
 def test_uninstall_when_scripts_subfolders_emptied_then_pruned(data, tmp_path):
     root = _project(tmp_path / "proj-a", "proj-a", "com.example.proja")
     (root / "Scripts" / "Features").mkdir()
     (root / "Scripts" / "Features" / "x.py").write_text("")
-    bootstrap.install_project(root / "install.vfpy", data, requirements=lambda d, s: None)
+    bootstrap.install_project(
+        root / "install.vfpy", data, requirements=lambda d, s: None
+    )
     (data / "Scripts" / "Mine").mkdir()
     assert (data / "Scripts" / "Features").is_dir()
     extension.uninstall("com.example.proja", data)
@@ -143,7 +168,9 @@ def test_uninstall_when_user_folder_preexisted_then_kept(data, tmp_path):
     (root / "Scripts" / "Mine" / "x.py").write_text("")
     mine = data / "Scripts" / "Mine"
     mine.mkdir(parents=True)  # user's own empty folder, before install
-    bootstrap.install_project(root / "install.vfpy", data, requirements=lambda d, s: None)
+    bootstrap.install_project(
+        root / "install.vfpy", data, requirements=lambda d, s: None
+    )
     assert (mine / "x.py").exists()
     extension.uninstall("com.example.proja", data)
     assert mine.is_dir() and not (mine / "x.py").exists()
@@ -157,7 +184,9 @@ def test_sibling_when_tables_malformed_then_skipped(tmp_path):
     badid = tmp_path / "badid"
     badid.mkdir()
     (badid / "install.vfpy").write_text("")
-    (badid / "pyproject.toml").write_text('[project]\nname = "badid"\n[tool.fontlab-install]\nid = "nodots"\n')
+    (badid / "pyproject.toml").write_text(
+        '[project]\nname = "badid"\n[tool.fontlab-install]\nid = "nodots"\n'
+    )
     assert bootstrap._sibling(tmp_path, "bad") is None
     assert bootstrap._sibling(tmp_path, "badid") is None
 
@@ -177,6 +206,17 @@ def test_message_when_pythonqt_present_then_prints_without_dialog(capsys, monkey
 
 
 def test_cli_when_manifest_selected_then_extension_installed(data, example, capsys):
-    assert cli.main(["--data-dir", str(data), "ext", "install", str(example / "manifest.fontlabextj")]) == 0
+    assert (
+        cli.main(
+            [
+                "--data-dir",
+                str(data),
+                "ext",
+                "install",
+                str(example / "manifest.fontlabextj"),
+            ]
+        )
+        == 0
+    )
     assert "com.example.hello" in capsys.readouterr().out
     assert (data / "Scripts" / "com.example.hello" / "Hello.py").is_file()

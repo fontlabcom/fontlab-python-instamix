@@ -42,7 +42,10 @@ def last_state(path: Path) -> dict | None:
                 record = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(record, dict) and record.get("action") in ("install", "uninstall"):
+            if isinstance(record, dict) and record.get("action") in (
+                "install",
+                "uninstall",
+            ):
                 state = record
     return state
 
@@ -57,12 +60,19 @@ def active_ids(data: Path) -> list[str]:
     """Ids with an active legacy install."""
     root = Path(data) / "Extensions"
     logs = sorted(root.glob("*/install.log")) if root.is_dir() else []
-    return [log.parent.name for log in logs if (last_state(log) or {}).get("action") == "install"]
+    return [
+        log.parent.name
+        for log in logs
+        if (last_state(log) or {}).get("action") == "install"
+    ]
 
 
 def _inside(data: Path, path: Path) -> bool:
     base = os.path.realpath(data)
-    return os.path.realpath(path.parent).startswith(base + os.sep) or os.path.realpath(path.parent) == base
+    return (
+        os.path.realpath(path.parent).startswith(base + os.sep)
+        or os.path.realpath(path.parent) == base
+    )
 
 
 def _points_into(link: Path, roots: list) -> bool:
@@ -79,11 +89,15 @@ def owns_folder(path: Path, state: dict) -> bool:
     try:
         marker = path / MARKER
         if marker.is_file() and not marker.is_symlink():
-            return json.loads(marker.read_text(encoding="utf-8")).get("id") == state.get("id")
+            return json.loads(marker.read_text(encoding="utf-8")).get(
+                "id"
+            ) == state.get("id")
         installer = path / "INSTALLER"
-        return path.name.endswith(".dist-info") and installer.is_file() and installer.read_text(
-            encoding="utf-8"
-        ) == LEGACY_INSTALLER
+        return (
+            path.name.endswith(".dist-info")
+            and installer.is_file()
+            and installer.read_text(encoding="utf-8") == LEGACY_INSTALLER
+        )
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -99,22 +113,41 @@ def _check(path: Path, data: Path, state: dict, known: set[str]) -> str | None:
     if path.is_symlink():
         links = state.get("links")
         if links:
-            return None if links.get(str(path)) == os.readlink(path) else "link not recorded as ours or changed"
-        roots = [Path(data) / "Extensions" / str(state.get("id")) / "lib", state.get("source")]
-        return None if _points_into(path, roots) else "link not recorded as ours or changed"
+            return (
+                None
+                if links.get(str(path)) == os.readlink(path)
+                else "link not recorded as ours or changed"
+            )
+        roots = [
+            Path(data) / "Extensions" / str(state.get("id")) / "lib",
+            state.get("source"),
+        ]
+        return (
+            None
+            if _points_into(path, roots)
+            else "link not recorded as ours or changed"
+        )
     if path.is_dir():
         if in_scripts:
             return None if not any(path.iterdir()) else "folder is not empty"
-        return None if owns_folder(path, state) else "folder not proven ours (no installer marker)"
+        return (
+            None
+            if owns_folder(path, state)
+            else "folder not proven ours (no installer marker)"
+        )
     if not in_scripts:
         return "file not proven ours"
     digest, hashes = ledger.sha256(path), state.get("hashes") or {}
     if str(path) in hashes:
         return None if hashes[str(path)] == digest else "edited since install"
-    return None if digest in known else "no logged hash and differs from the new install"
+    return (
+        None if digest in known else "no logged hash and differs from the new install"
+    )
 
 
-def plan(data: Path, state: dict, known: set[str]) -> tuple[list[Path], list[tuple[str, str]]]:
+def plan(
+    data: Path, state: dict, known: set[str]
+) -> tuple[list[Path], list[tuple[str, str]]]:
     """(paths to remove, [(path, reason)] to keep) for a legacy install record."""
     remove, kept = [], []
     known = known | {ledger_text_hash(_uninstaller_text(str(state.get("id"))))}
@@ -183,11 +216,17 @@ def _recorded(data: Path, state: dict) -> list[Path]:
     raws = list(state.get("files") or []) + list(state.get("hashes") or {})
     for item in state.get("kept") or []:
         raws.append(item[0] if isinstance(item, (list, tuple)) and item else item)
-    paths = [Path(raw) if Path(raw).is_absolute() else data / raw for raw in raws if isinstance(raw, str)]
+    paths = [
+        Path(raw) if Path(raw).is_absolute() else data / raw
+        for raw in raws
+        if isinstance(raw, str)
+    ]
     return list(dict.fromkeys(paths))
 
 
-def move_aside(data: Path, ext_id: str, state: dict, targets: set[str]) -> list[tuple[str, str]]:
+def move_aside(
+    data: Path, ext_id: str, state: dict, targets: set[str]
+) -> list[tuple[str, str]]:
     """Move recorded files that sit at install *targets* into the backup folder.
 
     Returns ``[(original, backup)]``. Unrecorded files are never touched.
@@ -203,7 +242,11 @@ def move_aside(data: Path, ext_id: str, state: dict, targets: set[str]) -> list[
     moved = []
     for path in _recorded(data, state):
         rel = _rel(data, str(path))
-        if rel not in targets or not (path.is_symlink() or path.exists()) or not _inside(data, path):
+        if (
+            rel not in targets
+            or not (path.is_symlink() or path.exists())
+            or not _inside(data, path)
+        ):
             continue
         backup = base / rel
         backup.parent.mkdir(parents=True, exist_ok=True)
@@ -219,7 +262,16 @@ def restore(moved: list, data: Path | None = None, ext_id: str | None = None) ->
             Path(original).parent.mkdir(parents=True, exist_ok=True)
             os.replace(backup, original)
     if moved and data is not None and ext_id:
-        _log(data, ext_id, {"action": "restored", "id": ext_id, "restored": moved, "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
+        _log(
+            data,
+            ext_id,
+            {
+                "action": "restored",
+                "id": ext_id,
+                "restored": moved,
+                "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            },
+        )
 
 
 def _log(data: Path, ext_id: str, record: dict) -> None:
@@ -244,24 +296,52 @@ def migrate(data: Path, ext_id: str, known: set[str], targets: set[str]) -> dict
         prior = previous_install(data, ext_id)
         moved = move_aside(data, ext_id, prior, targets) if prior else []
         if moved:
-            _log(data, ext_id, {"action": "backup", "id": ext_id, "moved": moved, "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
-            return {"id": ext_id, "removed": [], "kept": [], "moved": moved, "backup_only": True}
+            _log(
+                data,
+                ext_id,
+                {
+                    "action": "backup",
+                    "id": ext_id,
+                    "moved": moved,
+                    "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                },
+            )
+            return {
+                "id": ext_id,
+                "removed": [],
+                "kept": [],
+                "moved": moved,
+                "backup_only": True,
+            }
         return None
     remove, kept = plan(data, state, known)
     blocked = [path for path, _ in kept if _rel(data, path) in targets]
     if blocked:
-        raise MigrationError(f"legacy files of {ext_id} changed since install and block it: " + ", ".join(blocked))
+        raise MigrationError(
+            f"legacy files of {ext_id} changed since install and block it: "
+            + ", ".join(blocked)
+        )
     for path in sorted(remove, key=lambda p: len(p.parts), reverse=True):
         if path.is_symlink() or path.exists():
             _remove(path, data)
     moved = move_aside(data, ext_id, state, targets)
-    record = {"action": "uninstall", "id": ext_id, "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "migrated_to": "fontlab-instamix"}
+    record = {
+        "action": "uninstall",
+        "id": ext_id,
+        "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "migrated_to": "fontlab-instamix",
+    }
     record["kept"] = [path for path, _ in kept]
     if moved:
         record["moved"] = moved
     _log(data, ext_id, record)
     cleanup_shared(data)
-    return {"id": ext_id, "removed": [str(p) for p in remove], "kept": kept, "moved": moved}
+    return {
+        "id": ext_id,
+        "removed": [str(p) for p in remove],
+        "kept": kept,
+        "moved": moved,
+    }
 
 
 def _rel(data: Path, path: str) -> str:
@@ -279,7 +359,10 @@ def cleanup_shared(data: Path) -> list[Path]:
     menu = data / MENU
     candidates = [
         (env.site_packages(data) / (MODULE + ".py"), None),
-        (menu / "List Extensions.py", LAUNCHER % ("List Extensions", "list_extensions()")),
+        (
+            menu / "List Extensions.py",
+            LAUNCHER % ("List Extensions", "list_extensions()"),
+        ),
         (menu / MARKER, json.dumps({"id": MODULE}) + "\n"),
     ]
     removed = []
@@ -287,7 +370,9 @@ def cleanup_shared(data: Path) -> list[Path]:
         if not path.is_file() or path.is_symlink():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        if (expected is None and 'MODULE = "fontlab_install"' in text) or text == expected:
+        if (
+            expected is None and 'MODULE = "fontlab_install"' in text
+        ) or text == expected:
             path.unlink()
             removed.append(path)
     try:

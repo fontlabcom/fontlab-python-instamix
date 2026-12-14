@@ -11,9 +11,9 @@ Deploying means placing a package in a FontLab data folder. Instamix does the sa
 Instamix finds `<data>` in this order:
 
 1. `--data-dir` on the command line
-2. `$FONTLAB_DATA_DIR`
-3. `fontlab.flPreferences().dataPathDefault`, inside FontLab
-4. `~/Library/Application Support/FontLab/FontLab 9` on macOS, `Documents\FontLab\FontLab 9` on Windows
+1. `$FONTLAB_DATA_DIR`
+1. `fontlab.flPreferences().dataPathDefault`, inside FontLab
+1. `~/Library/Application Support/FontLab/FontLab 9` on macOS, `Documents\FontLab\FontLab 9` on Windows
 
 `fontlab-instamix env` prints the folder it chose, together with the Python version, platform and site-packages path.
 

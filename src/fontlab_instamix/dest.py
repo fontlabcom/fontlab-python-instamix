@@ -15,9 +15,19 @@ from pathlib import Path, PurePosixPath
 
 from . import env
 
-TARGETS = ("Scripts", "Actions", "Codepage", "Data", "Encoding", "Extensions", "site-packages")
+TARGETS = (
+    "Scripts",
+    "Actions",
+    "Codepage",
+    "Data",
+    "Encoding",
+    "Extensions",
+    "site-packages",
+)
 RESERVED = {"extensions": {".instamix", "library"}}  # instamix's own folders
-SITE_PACKAGES = "python/3.11/site-packages"  # Compatibility constant; not live path authority.
+SITE_PACKAGES = (
+    "python/3.11/site-packages"  # Compatibility constant; not live path authority.
+)
 _VAR = re.compile(r"\{([^{}]*)\}")
 
 
@@ -35,7 +45,11 @@ def target_name(name: str) -> str:
 
 def target_root(target: str, *, version: str | None = None) -> str:
     """Return the data-folder-relative directory of a canonical target."""
-    return env.site_packages(Path(), version=version).as_posix() if target == "site-packages" else target
+    return (
+        env.site_packages(Path(), version=version).as_posix()
+        if target == "site-packages"
+        else target
+    )
 
 
 def expand(text: str, basename: str, variables: dict[str, str]) -> str:
@@ -49,13 +63,21 @@ def expand(text: str, basename: str, variables: dict[str, str]) -> str:
             raise DestError(f"unknown variable {{{key}}} in {text!r}")
         value = str(variables[key])
         if "\\" in value or ":" in value or ".." in PurePosixPath(value).parts:
-            raise DestError(f"variable {{{key}}} may not contain '\\', ':' or '..': {value!r}")
+            raise DestError(
+                f"variable {{{key}}} may not contain '\\', ':' or '..': {value!r}"
+            )
         return value
 
     return _VAR.sub(sub, text)
 
 
-def resolve(rule: str, basename: str, variables: dict[str, str] | None = None, *, version: str | None = None) -> str:
+def resolve(
+    rule: str,
+    basename: str,
+    variables: dict[str, str] | None = None,
+    *,
+    version: str | None = None,
+) -> str:
     """Resolve ``rule`` to a POSIX path relative to the data folder.
 
     The result is a directory: sources are placed inside it.
@@ -73,5 +95,7 @@ def resolve(rule: str, basename: str, variables: dict[str, str] | None = None, *
     root = target_root(target_name(parts[0]), version=version)
     reserved = RESERVED.get(root.lower())
     if reserved is not None and (len(parts) < 2 or parts[1].lower() in reserved):
-        raise DestError(f"{root} needs a subfolder other than {', '.join(sorted(reserved))}: {rule!r}")
+        raise DestError(
+            f"{root} needs a subfolder other than {', '.join(sorted(reserved))}: {rule!r}"
+        )
     return str(PurePosixPath(root, *parts[1:]))

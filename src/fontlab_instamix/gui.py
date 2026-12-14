@@ -118,7 +118,11 @@ def install_selected(
             installed = getattr(error, "installed_records", [])
         records.extend(installed)
         for item in installed:
-            status = "incomplete requirements for" if item.get("requires_failed") else "installed"
+            status = (
+                "incomplete requirements for"
+                if item.get("requires_failed")
+                else "installed"
+            )
             message(f"{status} {item['id']} {item['version']}")
     return records
 

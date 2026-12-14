@@ -202,13 +202,16 @@ def test_request_when_host_prerelease_then_keeps_minor():
 
 def test_request_when_inside_fontlab_then_reads_host(monkeypatch):
     import platform
+
     monkeypatch.setitem(sys.modules, "fontlab", object())
     monkeypatch.setattr(platform, "python_version", lambda: "3.11.9")
     target = env.Target("3.11", "win32", "x86_64")
     assert venv.request(target) == "cpython-3.11.9-windows-x86_64-none"
 
 
-LINKED_HOME = "C:\\Users\\me\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none"
+LINKED_HOME = (
+    "C:\\Users\\me\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none"
+)
 REAL_HOME = "C:\\FontLab\\python\\uv\\python\\cpython-3.11.9-windows-x86_64-none"
 
 

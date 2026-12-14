@@ -57,7 +57,9 @@ def _documents_via_ctypes() -> str:
     ole32.CLSIDFromString(ctypes.c_wchar_p(_DOCUMENTS_GUID), ctypes.byref(guid))
     path_ptr = ctypes.c_wchar_p()
     shell32 = ctypes.WinDLL("shell32")  # type: ignore[attr-defined]
-    result = shell32.SHGetKnownFolderPath(ctypes.byref(guid), 0x4000, None, ctypes.byref(path_ptr))
+    result = shell32.SHGetKnownFolderPath(
+        ctypes.byref(guid), 0x4000, None, ctypes.byref(path_ptr)
+    )
     try:
         if result != 0 or not path_ptr.value:
             raise OSError("SHGetKnownFolderPath failed for Documents")
