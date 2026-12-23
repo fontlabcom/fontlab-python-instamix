@@ -394,6 +394,8 @@ def preflight_destinations(
         short = title.removeprefix("FontLab Python ")
         parts.append(
             f"These files belong to {title}. Update {short} first, "
+            f"then run this installer again. If {short} is already up to date, "
+            "move these files to a backup folder outside Scripts, "
             "then run this installer again.\n" + "\n".join(paths)
         )
     if conflicts:

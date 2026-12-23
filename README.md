@@ -67,7 +67,8 @@ Install order matters when a script moves from one pack to another. Update the
 pack that had the script first, then install the pack that has it now. For
 example, update FontLab Python Scriptmix before you install FontLab Python
 Examples. In the wrong order Instamix changes none of the pack's files. It names
-the pack that owns them and tells you to update that pack first.
+the pack that owns them and tells you to update that pack first. If that pack is
+already up to date, move the listed files to a backup folder outside Scripts.
 
 A receipt for a symlink does not authorize replacing a real directory now found
 there. Instamix reports these conflicts before changing a tracked project's files

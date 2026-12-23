@@ -57,6 +57,10 @@ def test_install_when_other_pack_owns_file_then_message_names_it_and_order_works
         "These files belong to FontLab Python Scriptmix. "
         "Update Scriptmix first, then run this installer again." in text
     )
+    assert (
+        "If Scriptmix is already up to date, move these files to a backup folder "
+        "outside Scripts, then run this installer again." in text
+    )
     assert str(script) in text
     assert "Kept.py" not in text
     assert "separate backup" not in text, "nothing to move by hand"
@@ -91,7 +95,9 @@ def test_install_when_owned_and_foreign_conflicts_then_both_are_explained(data, 
     mine.write_text("mine")
     with pytest.raises(extension.InstallError) as caught:
         _install(new, data, False)
-    owned, foreign = str(caught.value).split("run this installer again.")
+    owned, foreign = str(caught.value).split(
+        "outside Scripts, then run this installer again."
+    )
     assert "Scriptmix" in owned
     assert str(mine) in foreign and "separate backup" in foreign
     assert mine.read_text() == "mine"
