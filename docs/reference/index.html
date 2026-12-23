@@ -724,8 +724,11 @@
 
 
 <h1 id="reference">Reference</h1>
+<p>Look up the commands, Python calls and manifest fields for installing and removing FontLab extensions and packages.</p>
 <h2 id="command-line">Command line</h2>
-<p>Run <code>uvx fontlab-python-instamix</code>, <code>fontlab-instamix</code> after installing, or <code>python -m fontlab_instamix</code>. Every command takes <code>--data-dir</code>.</p>
+<p>Run <code>uvx --from fontlab-python-instamix fontlab-instamix</code>, or use
+<code>fontlab-instamix</code> or <code>python -m fontlab_instamix</code> after installing.
+Put <code>--data-dir DIR</code> before the subcommand to select a FontLab data folder.</p>
 <table>
 <thead>
 <tr>
@@ -740,7 +743,7 @@
 </tr>
 <tr>
 <td><code>ext install PATH… [--copy] [--run-hooks]</code></td>
-<td>install <code>.fontlabext</code> folders or <code>.fontlabextz</code> zips</td>
+<td>install extension folders, root manifests or <code>.fontlabextz</code> zips</td>
 </tr>
 <tr>
 <td><code>ext list</code></td>
@@ -763,16 +766,20 @@
 <td>remove packages installed with <code>pkg install</code></td>
 </tr>
 <tr>
-<td><code>wrap SOURCE --id ID [--name N] [--version V] [--out DIR] [--zip]</code></td>
+<td><code>wrap SOURCE [--id ID] [--name N] [--version V] [--out DIR] [--zip]</code></td>
 <td>wrap a script or folder into a <code>.fontlabext</code></td>
+</tr>
+<tr>
+<td><code>pack FOLDER… --out FILE</code></td>
+<td>pack one or more extension folders into a <code>.fontlabextz</code></td>
 </tr>
 <tr>
 <td><code>bootstrap [PROJECT] [--copy]</code></td>
 <td>install a project checkout from its <code>[tool.fontlab-install]</code></td>
 </tr>
 <tr>
-<td><code>uv fetch</code></td>
-<td>find uv or download it into <code>&lt;data&gt;/python/uv</code></td>
+<td><code>uv fetch [--force [--version V]]</code></td>
+<td>find or download uv in <code>&lt;data&gt;/python/uv</code></td>
 </tr>
 <tr>
 <td><code>venv</code></td>
@@ -803,7 +810,8 @@ catalogue responds and Instamix verifies the host data folder and shared access.
 After a setup timeout, inspect the reported files before trying again.</p>
 <h2 id="python-api">Python API</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">fontlab_instamix</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">im</span>
-<span class="n">im</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>           <span class="c1"># a .fontlabext folder or .fontlabextz zip</span>
+<span class="n">im</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>           <span class="c1"># an extension folder, root manifest or .fontlabextz zip</span>
+<span class="n">im</span><span class="o">.</span><span class="n">install_packages</span><span class="p">(</span><span class="s2">"fonttools&gt;=4"</span><span class="p">)</span>
 <span class="n">im</span><span class="o">.</span><span class="n">uninstall</span><span class="p">(</span><span class="n">ext_id</span><span class="p">)</span>       <span class="c1"># returns the paths kept because they changed</span>
 <span class="n">im</span><span class="o">.</span><span class="n">installed</span><span class="p">()</span>
 <span class="n">im</span><span class="o">.</span><span class="n">install_project</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>   <span class="c1"># a project checkout or its install.vfpy</span>
@@ -832,7 +840,7 @@ After a setup timeout, inspect the reported files before trying again.</p>
 </tr>
 <tr>
 <td><code>min_fontlab</code></td>
-<td>minimum FontLab version</td>
+<td>declared minimum (not enforced by Instamix)</td>
 </tr>
 <tr>
 <td><code>description</code></td>

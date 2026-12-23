@@ -754,8 +754,8 @@ fontlab-instamix<span class="w"> </span>pkg<span class="w"> </span>install<span 
 <p>Restart FontLab after an install. FontLab reads Scripts, plugins and site-packages at launch.</p>
 <h2 id="from-fontlabs-python-panel">From FontLab's Python panel</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">fontlab_instamix</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">im</span>
-<span class="n">im</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="s2">"/path/to/com.example.countglyphs.fontlabextz"</span><span class="p">)</span>
-<span class="n">im</span><span class="o">.</span><span class="n">install_project</span><span class="p">(</span><span class="s2">"/path/to/project"</span><span class="p">)</span>
+<span class="n">im</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="s2">"path/to/com.example.countglyphs.fontlabextz"</span><span class="p">)</span>
+<span class="n">im</span><span class="o">.</span><span class="n">install_project</span><span class="p">(</span><span class="s2">"path/to/project"</span><span class="p">)</span>
 <span class="n">im</span><span class="o">.</span><span class="n">installed</span><span class="p">()</span>
 <span class="n">im</span><span class="o">.</span><span class="n">uninstall</span><span class="p">(</span><span class="s2">"com.example.countglyphs"</span><span class="p">)</span>
 </code></pre></div>
@@ -768,15 +768,25 @@ fontlab-instamix<span class="w"> </span>pkg<span class="w"> </span>install<span 
 <li>the package files in FontLab's folders: Scripts, Encoding, Codepage, Actions, Data, <code>Extensions/&lt;kind&gt;/</code> and <code>python/3.11/site-packages</code></li>
 <li><code>Extensions/Library/&lt;id&gt;.fontlabext</code>, holding the manifest</li>
 <li><code>Extensions/.instamix/&lt;id&gt;.json</code>, a ledger of every placed path, and a line in <code>Extensions/.instamix/install.log</code></li>
-<li><code>Scripts/Instamix/List Extensions.py</code> and <code>Scripts/Instamix/Uninstall &lt;id&gt;.py</code>, so users can manage installs from the Scripts menu</li>
-<li>for a project, a <code>&lt;name&gt;-&lt;version&gt;.dist-info</code> folder whose <code>INSTALLER</code> reads <code>fontlab-instamix</code></li>
+<li>for a project, the launchers <code>Scripts/Instamix/List Extensions.py</code> and
+  <code>Scripts/Instamix/Uninstall &lt;id&gt;.py</code>, and a <code>&lt;name&gt;-&lt;version&gt;.dist-info</code>
+  folder whose <code>INSTALLER</code> reads <code>fontlab-instamix</code></li>
 </ul>
 <h2 id="uninstall">Uninstall</h2>
 <div class="highlight"><pre><span></span><code>fontlab-instamix<span class="w"> </span>ext<span class="w"> </span>uninstall<span class="w"> </span>com.example.mytools
 </code></pre></div>
-<p>Instamix removes the paths in the ledger. A file the user changed after the install stays in place and is reported. PyPI dependencies stay installed, because other packages may need them; remove them with <code>pkg uninstall</code>.</p>
+<p>Instamix uses the ledger and reports changed copies and retargeted links it
+keeps. Save edits made through extension symlinks before uninstalling.
+PyPI dependencies stay installed because other packages may need them.
+Remove them with <code>fontlab-instamix pkg uninstall NAME</code>.</p>
 <h2 id="update">Update</h2>
-<p>Install the new version over the old one. Instamix removes the files the old version placed, then places the new ones. If anything fails, it rolls back to the previous version.</p>
+<p>Install the new version over the old one. If the installer names another pack
+that owns a conflicting path, update that pack first. If it is already up to
+date, move the listed paths to a backup folder outside the install destinations,
+then rerun the installer. Preserve backups and install receipts.</p>
+<p>Instamix restores the previous files and receipt if replacement fails.
+Already installed dependencies or bundled extensions can remain after a
+later failure. Check the installer output for completed and incomplete installs.</p>
 
 
 

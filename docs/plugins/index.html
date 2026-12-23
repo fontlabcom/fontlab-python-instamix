@@ -638,38 +638,38 @@
 <tr>
 <td><code>reporter</code></td>
 <td><code>reporters</code></td>
-<td><code>.fontlabReporter</code></td>
+<td><code>.fontlabreporter</code></td>
 <td><code>Reporter</code></td>
 </tr>
 <tr>
 <td><code>filter</code></td>
 <td><code>filters</code></td>
-<td><code>.fontlabFilter</code></td>
+<td><code>.fontlabfilter</code></td>
 <td><code>Filter</code></td>
 </tr>
 <tr>
 <td><code>tool</code></td>
 <td><code>tools</code></td>
-<td><code>.fontlabTool</code></td>
+<td><code>.fontlabtool</code></td>
 <td><code>Tool</code></td>
 </tr>
 <tr>
 <td><code>palette</code></td>
 <td><code>palettes</code></td>
-<td><code>.fontlabPalette</code></td>
+<td><code>.fontlabpalette</code></td>
 <td><code>Palette</code></td>
 </tr>
 <tr>
 <td><code>general</code></td>
 <td><code>general</code></td>
-<td><code>.fontlabGeneral</code></td>
+<td><code>.fontlabgeneral</code></td>
 <td><code>General</code></td>
 </tr>
 </tbody>
 </table>
 <p><a href="https://github.com/fontlabcom/fontlab-python-plugmix">fontlab-python-plugmix</a> holds working examples of each kind.</p>
 <h2 id="a-reporter-bundle">A reporter bundle</h2>
-<div class="highlight"><pre><span></span><code>Extensions/reporters/NodeCount.fontlabReporter/
+<div class="highlight"><pre><span></span><code>Extensions/reporters/NodeCount.fontlabreporter/
   plugin.json
   node_count.py
 </code></pre></div>
@@ -680,7 +680,7 @@
 <span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reporter"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"entry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node_count:NodeCount"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"min_app_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.2.10"</span>
+<span class="w">  </span><span class="nt">"min_app_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.2.31"</span>
 <span class="p">}</span>
 </code></pre></div>
 <ul>
@@ -709,14 +709,14 @@
         <span class="k">return</span> <span class="n">marks</span>
 </code></pre></div>
 <h2 id="how-bundles-are-installed-and-loaded">How bundles are installed and loaded</h2>
-<p>Point <code>extensions</code> in <code>[tool.fontlab-install]</code> at the folder that holds the kind subfolders, and declare the framework as a dependency:</p>
+<p>Run App’s <code>install.vfpy</code> first to add its startup hook. Point <code>extensions</code> in <code>[tool.fontlab-install]</code> at the folder that holds the kind subfolders, and declare the framework as a dependency:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[tool.fontlab-install]</span>
 <span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"com.example.mytools"</span>
 <span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my-fontlab-tools"</span>
 <span class="n">extensions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Extensions"</span>
-<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"fontlab-fontlabapp&gt;=1.2.10"</span><span class="p">,</span><span class="w"> </span><span class="s2">"fontlab-fly&gt;=1.3.0"</span><span class="p">]</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"fontlab-fontlabapp&gt;=1.2.31"</span><span class="p">,</span><span class="w"> </span><span class="s2">"fontlab-fly&gt;=1.3.0"</span><span class="p">]</span>
 </code></pre></div>
-<p><code>bootstrap</code> links each bundle that holds a <code>plugin.json</code> to <code>&lt;data&gt;/Extensions/&lt;kind&gt;/&lt;Name&gt;.fontlab&lt;Kind&gt;</code>. At launch, <code>fontlabapp.plugins</code> discovers the bundles, imports their entry modules and registers them with FontLab's interface. A bundle with an invalid manifest or a failing import is logged and skipped; the other plugins still load.</p>
+<p><code>bootstrap</code> links each bundle that holds a <code>plugin.json</code> to <code>&lt;data&gt;/Extensions/&lt;kind&gt;/&lt;Name&gt;.fontlab&lt;kind&gt;</code>. At launch, <code>fontlabapp.plugins</code> discovers the bundles, imports their entry modules and registers them with FontLab's interface. A bundle with an invalid manifest or a failing import is logged and skipped; the other plugins still load.</p>
 <p>Plugin code is trusted Python that runs in FontLab with full access. Restart FontLab to load a changed bundle.</p>
 
 

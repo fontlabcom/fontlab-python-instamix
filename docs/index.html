@@ -644,7 +644,7 @@
 
 
 <h1 id="fontlab-instamix">FontLab Instamix</h1>
-<p>Instamix is the installer that FontLab 9 scripts, Python packages and plugins use to reach a user's FontLab. It is a stdlib-only Python package, so it runs inside FontLab's embedded Python 3.11 as well as from a terminal, and it records every file it places, so an uninstall removes exactly what it installed.</p>
+<p>Instamix installs scripts, plugins and Python packages in FontLab 9.1 or later. You can try an installation in a scratch folder, then ship the same project with an installer users can open in FontLab.</p>
 <p>This site is a guide for FontLab developers. It follows one piece of work from the first line of code to a user's Scripts menu:</p>
 <ol>
 <li><a href="develop/">Develop</a> a script or a Python package against a live FontLab, with edits that take effect without reinstalling.</li>
@@ -656,7 +656,7 @@
 <p>The <a href="reference/">reference</a> lists every command, manifest key and project key.</p>
 <h2 id="install-instamix">Install Instamix</h2>
 <p><a href="https://code.fontlab.com/fontlab-python-instamix/install.vfpy">Download install.vfpy</a>
-and open it with <strong>File &gt; Open</strong> in FontLab 9.
+and open it with <strong>File &gt; Open</strong> in FontLab 9.1 or later.
 It bootstraps Instamix without another Python package installer. The script is
 distributed under the <a href="assets/LICENSE">project licence</a>.</p>
 <h2 id="two-routes">Two routes</h2>
@@ -681,16 +681,20 @@ distributed under the <a href="assets/LICENSE">project licence</a>.</p>
 </tr>
 </tbody>
 </table>
-<p>Both routes end in the same place. Instamix writes an extension record under <code>&lt;data&gt;/Extensions/Library/</code>, places the files in FontLab's folders and adds an uninstaller to the Scripts menu.</p>
+<p>Both routes place files in FontLab's folders and record them under
+<code>&lt;data&gt;/Extensions/.instamix/</code>. Project installs also add an uninstaller
+to the Scripts menu.</p>
 <h2 id="try-it-in-two-minutes">Try it in two minutes</h2>
-<p>Every command takes <code>--data-dir</code>, so you can try instamix on a scratch folder without touching your FontLab:</p>
+<p>Put <code>--data-dir</code> before the subcommand to try an installation in a scratch folder:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/fontlabcom/fontlab-python-instamix
 <span class="nb">cd</span><span class="w"> </span>fontlab-python-instamix
-uvx<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>--data-dir<span class="w"> </span>/tmp/fl<span class="w"> </span>ext<span class="w"> </span>install<span class="w"> </span>examples/com.example.hello.fontlabext
-uvx<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>--data-dir<span class="w"> </span>/tmp/fl<span class="w"> </span>ext<span class="w"> </span>list
-uvx<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>--data-dir<span class="w"> </span>/tmp/fl<span class="w"> </span>ext<span class="w"> </span>uninstall<span class="w"> </span>com.example.hello
+uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>--data-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/scratch-fontlab"</span><span class="w"> </span>ext<span class="w"> </span>install<span class="w"> </span>examples/com.example.hello.fontlabext
+uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>--data-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/scratch-fontlab"</span><span class="w"> </span>ext<span class="w"> </span>list
+uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>--data-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/scratch-fontlab"</span><span class="w"> </span>ext<span class="w"> </span>uninstall<span class="w"> </span>com.example.hello
 </code></pre></div>
-<p>The first command prints <code>installed com.example.hello 1.0.0 (4 paths)</code>. The extension's script lands in <code>/tmp/fl/Scripts/com.example.hello/</code> and its encoding in <code>/tmp/fl/Encoding/com.example.hello/</code>.</p>
+<p>The install prints the extension ID, version and path count. The script lands
+in <code>scratch-fontlab/Scripts/com.example.hello/</code> and the encoding in
+<code>scratch-fontlab/Encoding/com.example.hello/</code>.</p>
 
 
 

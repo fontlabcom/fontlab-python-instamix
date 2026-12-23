@@ -668,7 +668,7 @@
 
 
 <h1 id="develop">Develop</h1>
-<p>FontLab 9 runs Python 3.11 inside the application. Your code reaches it through FontLab's data folder, which instamix calls <code>&lt;data&gt;</code>:</p>
+<p>Develop scripts and plugins for FontLab 9.1 or later using its embedded Python 3.11. Your code reaches it through FontLab's data folder, which instamix calls <code>&lt;data&gt;</code>:</p>
 <table>
 <thead>
 <tr>
@@ -703,7 +703,7 @@
   install.vfpy              # instamix stub, written by `fontlab-instamix stub .`
   src/mytools/__init__.py   # importable package: shared code
   Scripts/MyTools/SayHello.py
-  Extensions/reporters/NodeCount.fontlabReporter/   # optional plugin bundle
+  Extensions/reporters/NodeCount.fontlabreporter/   # optional plugin bundle
 </code></pre></div>
 <p>A script is a plain Python file. Start it with an <code>#FLM:</code> comment that names it, keep the logic in your package, and keep the script short:</p>
 <div class="highlight"><pre><span></span><code><span class="c1">#FLM: Say Hello</span>
@@ -715,7 +715,7 @@
 </code></pre></div>
 <h2 id="install-from-the-checkout">Install from the checkout</h2>
 <p>Add a <code>[tool.fontlab-install]</code> table to <code>pyproject.toml</code> (see <a href="../package/">Package</a>) and install the checkout once:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>bootstrap<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>bootstrap<span class="w"> </span>.
 </code></pre></div>
 <p>Instamix links each file instead of copying it, so the installed script and package are your working files:</p>
 <ul>
@@ -732,11 +732,11 @@ fontlab-instamix<span class="w"> </span>pkg<span class="w"> </span>list
 <p>Instamix fetches its own <code>uv</code> into <code>&lt;data&gt;/python/uv</code> when none is on <code>PATH</code> (<code>fontlab-instamix uv fetch</code>) and installs into <code>&lt;data&gt;/python/3.11/site-packages</code> for Python 3.11 on your platform. Environment markers in dependency strings are evaluated for Python 3.11 and the host system, not for the Python that runs instamix.</p>
 <p>For an editor or a type checker, <code>fontlab-instamix venv</code> creates or verifies <code>&lt;data&gt;/.venv</code> for Python 3.11. New environments use a managed <code>.pth</code> to read the canonical package directory. An existing compatible environment with site-packages linked directly to that exact directory is reused without changing its files. Other escaping paths, mismatched runtimes and unrelated managed-path files are refused.</p>
 <h2 id="test-without-fontlab">Test without FontLab</h2>
-<p>Point every command at a scratch folder to see exactly which files an install places:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>--data-dir<span class="w"> </span>/tmp/fl<span class="w"> </span>bootstrap<span class="w"> </span>.
-find<span class="w"> </span>/tmp/fl<span class="w"> </span>-type<span class="w"> </span>f
+<p>Point the install at a scratch folder to see which files it places:</p>
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>--data-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/scratch-fontlab"</span><span class="w"> </span>bootstrap<span class="w"> </span>.
+find<span class="w"> </span>scratch-fontlab<span class="w"> </span><span class="se">\(</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-o<span class="w"> </span>-type<span class="w"> </span>l<span class="w"> </span><span class="se">\)</span>
 </code></pre></div>
-<p>This proves the layout, not the behaviour. Run scripts and plugins in FontLab 9 before you release them: an offline check cannot show menus, drawing, Undo or the state of an open font.</p>
+<p>This proves the layout, not the behaviour. Run scripts and plugins in FontLab before you release them: an offline check cannot show menus, drawing, Undo or the state of an open font.</p>
 
 
 

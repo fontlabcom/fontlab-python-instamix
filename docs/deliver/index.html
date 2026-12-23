@@ -694,15 +694,21 @@
 <h2 id="a-zip-for-anyone">A zip for anyone</h2>
 <p>Send a <code>.fontlabextz</code> file. A user with instamix installs it from the Python panel:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">fontlab_instamix</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">im</span>
-<span class="n">im</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="s2">"/path/to/com.example.countglyphs.fontlabextz"</span><span class="p">)</span>
+<span class="n">im</span><span class="o">.</span><span class="n">install</span><span class="p">(</span><span class="s2">"path/to/com.example.countglyphs.fontlabextz"</span><span class="p">)</span>
 </code></pre></div>
-<p>or from a terminal with <code>uvx fontlab-python-instamix ext install com.example.countglyphs.fontlabextz</code>. Attach the zip to a GitHub release so each version has a stable download.</p>
+<p>Or install it from a terminal:</p>
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>ext<span class="w"> </span>install<span class="w"> </span>com.example.countglyphs.fontlabextz
+</code></pre></div>
+<p>Attach the zip to a GitHub release so each version has a stable download.</p>
 <h2 id="a-git-repository">A Git repository</h2>
-<p>Commit <code>pyproject.toml</code> with its <code>[tool.fontlab-install]</code> table and the <code>install.vfpy</code> stub. Users download or clone the repository and open <code>install.vfpy</code> in FontLab. The stub fetches instamix from PyPI when it is missing, so the user needs nothing else.</p>
+<p>Commit <code>pyproject.toml</code> with its <code>[tool.fontlab-install]</code> table and the
+<code>install.vfpy</code> stub. Users download or clone the repository and open
+<code>install.vfpy</code> in FontLab. The stub uses a compatible wheel from a local
+<code>dist/</code> or PyPI if it needs to replace the provider.</p>
 <p>Developers who clone the repository get links instead of copies, so a pull and a FontLab restart bring in the new code.</p>
 <h2 id="pypi">PyPI</h2>
 <p>Publish the project as a normal Python distribution when other packages depend on it. Other projects then list it in <code>dependencies</code>, and instamix installs it with uv into FontLab's site-packages. Users can also install it directly:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>pkg<span class="w"> </span>install<span class="w"> </span>fontlab-my-tools
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>fontlab-python-instamix<span class="w"> </span>fontlab-instamix<span class="w"> </span>pkg<span class="w"> </span>install<span class="w"> </span>fontlab-my-tools
 </code></pre></div>
 <p><code>pkg install</code> places only the Python distribution. Scripts and plugins are installed by <code>bootstrap</code> from a checkout or by the project's <code>install.vfpy</code>.</p>
 <h2 id="release-checklist">Release checklist</h2>
