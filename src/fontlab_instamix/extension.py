@@ -312,6 +312,25 @@ def preflight_plugin_migration(
                 )
 
 
+def _pack_title(record: dict) -> str:
+    """``fontlab-python-scriptmix`` -> ``FontLab Python Scriptmix``."""
+    name = str(record.get("name") or record["id"])
+    if not name.startswith("fontlab-"):
+        return name
+    return "FontLab " + name.removeprefix("fontlab-").replace("-", " ").title()
+
+
+def _owners(data: Path, previous: dict | None) -> dict[Path, str]:
+    """Unchanged paths that the ledger records for other packs, with pack titles."""
+    return {
+        path: _pack_title(record)
+        for record in ledger.records(data)
+        if record["id"] != (previous or {}).get("id")
+        for entry in record.get("entries", [])
+        if (path := _entry_path(data, entry)) is not None and _ours(path, entry)
+    }
+
+
 def preflight_destinations(
     data: Path, pairs: list[tuple[Path, Path]], previous: dict | None
 ) -> None:
@@ -346,9 +365,16 @@ def preflight_destinations(
         return True
 
     conflicts = []
+    owned: dict[str, list[str]] = {}
+    owners = None
     for _, path in pairs:
         env.require_inside(data, path)
         if not (path.exists() or path.is_symlink()) or removable(path):
+            continue
+        if owners is None:
+            owners = _owners(data, previous)
+        if path in owners:
+            owned.setdefault(owners[path], []).append(str(path))
             continue
         actual = (
             "symlink" if path.is_symlink() else "directory" if path.is_dir() else "file"
@@ -361,13 +387,22 @@ def preflight_destinations(
         conflicts.append(
             f"{path}: {expected}; found {actual} containing retained or changed content"
         )
+    if not conflicts and not owned:
+        return
+    parts = ["refusing to overwrite install conflicts (existing files were kept):"]
+    for title, paths in owned.items():
+        short = title.removeprefix("FontLab Python ")
+        parts.append(
+            f"These files belong to {title}. Update {short} first, "
+            "then run this installer again.\n" + "\n".join(paths)
+        )
     if conflicts:
-        raise InstallError(
-            "refusing to overwrite install conflicts (existing files were kept):\n"
-            + "\n".join(conflicts)
+        parts.append(
+            "\n".join(conflicts)
             + "\nMove each conflicting path to a separate backup outside the install destinations, "
             "then rerun the installer. Do not delete it; compare and recover your files afterwards."
         )
+    raise InstallError("\n".join(parts))
 
 
 def install_folder(

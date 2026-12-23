@@ -6,6 +6,7 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- When another installed pack owns a file, the installer names that pack and asks you to update it first. Nothing is taken over.
 - Preserve links and directories in bytecode caches during cleanup, test package upgrades and update installer guidance.
 
 - The documentation uses fly-january 0.4.0 or later (remote theme assets).
