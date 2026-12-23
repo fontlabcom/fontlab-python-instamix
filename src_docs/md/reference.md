@@ -8,20 +8,23 @@ Look up the commands, Python calls and manifest fields for installing and removi
 
 ## Command line
 
-Run `uvx fontlab-python-instamix`, `fontlab-instamix` after installing, or `python -m fontlab_instamix`. Every command takes `--data-dir`.
+Run `uvx --from fontlab-python-instamix fontlab-instamix`, or use
+`fontlab-instamix` or `python -m fontlab_instamix` after installing.
+Put `--data-dir DIR` before the subcommand to select a FontLab data folder.
 
 | Command                                                            | Does                                                           |
 | ------------------------------------------------------------------ | -------------------------------------------------------------- |
 | `env`                                                              | print Python, platform and FontLab folders as JSON             |
-| `ext install PATH… [--copy] [--run-hooks]`                         | install `.fontlabext` folders or `.fontlabextz` zips           |
+| `ext install PATH… [--copy] [--run-hooks]`                         | install extension folders, root manifests or `.fontlabextz` zips |
 | `ext list`                                                         | list installed extensions: id, version and name, tab-separated |
 | `ext uninstall ID…`                                                | uninstall extensions by id                                     |
 | `pkg install SPEC… [--upgrade]`                                    | install PyPI or `git+` packages with uv                        |
 | `pkg list`                                                         | list installed distributions                                   |
 | `pkg uninstall NAME…`                                              | remove packages installed with `pkg install`                   |
-| `wrap SOURCE --id ID [--name N] [--version V] [--out DIR] [--zip]` | wrap a script or folder into a `.fontlabext`                   |
+| `wrap SOURCE [--id ID] [--name N] [--version V] [--out DIR] [--zip]` | wrap a script or folder into a `.fontlabext`                  |
+| `pack FOLDER… --out FILE`                                          | pack one or more extension folders into a `.fontlabextz`      |
 | `bootstrap [PROJECT] [--copy]`                                     | install a project checkout from its `[tool.fontlab-install]`   |
-| `uv fetch`                                                         | find uv or download it into `<data>/python/uv`                 |
+| `uv fetch [--force [--version V]]`                                  | find or download uv in `<data>/python/uv`                      |
 | `venv`                                                             | create `<data>/.venv` for Python 3.11                          |
 | `stub FOLDER… [--force]`                                           | write the `install.vfpy` stub into repository folders          |
 
@@ -50,7 +53,8 @@ After a setup timeout, inspect the reported files before trying again.
 
 ```python
 import fontlab_instamix as im
-im.install(path)           # a .fontlabext folder or .fontlabextz zip
+im.install(path)           # an extension folder, root manifest or .fontlabextz zip
+im.install_packages("fonttools>=4")
 im.uninstall(ext_id)       # returns the paths kept because they changed
 im.installed()
 im.install_project(path)   # a project checkout or its install.vfpy

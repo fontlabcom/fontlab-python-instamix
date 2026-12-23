@@ -12,14 +12,23 @@ Send a `.fontlabextz` file. A user with instamix installs it from the Python pan
 
 ```python
 import fontlab_instamix as im
-im.install("/path/to/com.example.countglyphs.fontlabextz")
+im.install("path/to/com.example.countglyphs.fontlabextz")
 ```
 
-or from a terminal with `uvx fontlab-python-instamix ext install com.example.countglyphs.fontlabextz`. Attach the zip to a GitHub release so each version has a stable download.
+Or install it from a terminal:
+
+```sh
+uvx --from fontlab-python-instamix fontlab-instamix ext install com.example.countglyphs.fontlabextz
+```
+
+Attach the zip to a GitHub release so each version has a stable download.
 
 ## A Git repository
 
-Commit `pyproject.toml` with its `[tool.fontlab-install]` table and the `install.vfpy` stub. Users download or clone the repository and open `install.vfpy` in FontLab. The stub fetches instamix from PyPI when it is missing, so the user needs nothing else.
+Commit `pyproject.toml` with its `[tool.fontlab-install]` table and the
+`install.vfpy` stub. Users download or clone the repository and open
+`install.vfpy` in FontLab. The stub uses a compatible wheel from a local
+`dist/` or PyPI if it needs to replace the provider.
 
 Developers who clone the repository get links instead of copies, so a pull and a FontLab restart bring in the new code.
 
@@ -28,7 +37,7 @@ Developers who clone the repository get links instead of copies, so a pull and a
 Publish the project as a normal Python distribution when other packages depend on it. Other projects then list it in `dependencies`, and instamix installs it with uv into FontLab's site-packages. Users can also install it directly:
 
 ```sh
-uvx fontlab-python-instamix pkg install fontlab-my-tools
+uvx --from fontlab-python-instamix fontlab-instamix pkg install fontlab-my-tools
 ```
 
 `pkg install` places only the Python distribution. Scripts and plugins are installed by `bootstrap` from a checkout or by the project's `install.vfpy`.

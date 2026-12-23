@@ -4,10 +4,16 @@ this_file: CHANGELOG.md
 
 # Changelog
 
-## Unreleased
+## 1.0.21 — 2026-12-23
+
+### Changes
 
 - When another installed pack owns a file, the installer names that pack and asks you to update it first. Nothing is taken over.
 - Preserve links and directories in bytecode caches during cleanup, test package upgrades and update installer guidance.
+- Added backup and retry instructions when the pack that owns a conflicting path is already up to date.
+- Rebuilt the generated documentation site after switching to remote theme assets.
+
+## Notes recorded by 1.0.20
 
 - The documentation uses fly-january 0.4.0 or later (remote theme assets).
 - The documentation theme now requires fly-january 0.3.0 or later.

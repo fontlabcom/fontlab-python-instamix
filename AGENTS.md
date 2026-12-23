@@ -18,17 +18,22 @@ current source and structural ast-grep searches. Isolated graph work requires
 both GITNEXUS_HOME and GITNEXUS_STORAGE_PATH in task-owned locations.
 
 Run focused regression checks while implementing and `bash test.sh` for the
-complete changed source. Host checks must explicitly select arm64 Python 3.11
-on Apple Silicon; a version-only request can choose x86_64. Keep the unchanged
-80% coverage gate for complete changed production modules. Build wheel and sdist
+complete changed source. The script runs pytest through uv. Host checks must
+explicitly select arm64 Python 3.11 on Apple Silicon; a version-only request
+can choose x86_64. Keep the unchanged 80% coverage gate for complete changed
+production modules. Build wheel and sdist
 with `uv build`; verify installed metadata, licences and import origins separately.
-Docs use fly-january 0.4.0 or later (remote theme assets) with FontLab chrome in `src_docs/mkdocs.yml`.
-Install the hashed `src_docs/requirements.txt` in a Python 3.13 environment,
-then run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`.
+Edit site pages in `src_docs/md`. ProperDocs builds the generated `docs/` tree
+from `src_docs/mkdocs.yml`, with the `fly-january-remote` theme and FontLab chrome.
+In a Python 3.13 environment, install with
+`uv pip install --require-hashes -r src_docs/requirements.txt` (fly-january
+0.4.0), then run `sh src_docs/build.sh` and
+`python -m unittest discover -s tests_docs -v`.
 
-For authorized releases, `./publish.sh` dispatches `release.yml` after the local
-release build. The workflow uploads to PyPI through Trusted Publishing in the
-`pypi` environment.
+For authorized releases, `./publish.sh` checks GitHub CLI authentication, runs
+`./release.sh` to prepare, push and build the tag, then dispatches
+`.github/workflows/release.yml`. The workflow uploads to PyPI through Trusted
+Publishing in the `pypi` environment.
 
 Installation failures must preserve existing packages and owner-modified files.
 Keep extension/library/ledger containment and explicit target propagation coherent.

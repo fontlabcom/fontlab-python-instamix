@@ -12,9 +12,9 @@ Documentation: <https://code.fontlab.com/fontlab-python-instamix/>
 - **Extensions**: `.fontlabext` folders (also selectable by their root
   `manifest.fontlabextj`) and `.fontlabextz` zips are copied to
   `<data>/Extensions/Library/<id>.fontlabext`, then their files are linked
-  into `Scripts`, `Encoding`, `Codepage`, `Actions`, `Data` and
-  `python/3.11/site-packages`. A ledger records every path, so uninstall
-  removes exactly what was installed and keeps files you changed.
+  into `Scripts`, `Encoding`, `Codepage`, `Actions`, `Data`, `Extensions` and
+  `python/3.11/site-packages`. Uninstall uses the ledger and keeps tracked
+  copies with changed contents and links with changed targets.
 - **Packages**: PyPI and `git+` packages go into FontLab's site-packages
   through [uv](https://docs.astral.sh/uv/), run as its own binary (never
   through `sys.executable`, which is FontLab itself on Windows).
@@ -29,36 +29,37 @@ else `fontlab.flPreferences().dataPathDefault`, else
 ## Install inside FontLab
 
 [Download the single install.vfpy](https://code.fontlab.com/fontlab-python-instamix/install.vfpy)
-and open it in FontLab 9.1 or later (File > Open). It installs the
-compatible PyPI wheel with SHA-256 verification, including distribution metadata
-and its licence. An adjacent `dist/` wheel or a sibling
-`../fontlab-python-instamix/dist/` wheel works offline. The installer deduplicates
-paths and selects the newest local version at or above its minimum, using numeric
-release, prerelease and local-build ordering. Different bytes for the same selected
-version are refused; keep the intended build. Local wheels below the minimum are
-refused with instructions rather than silently installing an obsolete provider. Source-only sibling copies now require `uv build` first. This avoids
-inventing release metadata or dropping its licence. Download, validation or
-replacement failures restore the previous package and metadata, including links.
+and open it in FontLab 9.1 or later (File > Open). It verifies the PyPI
+wheel's SHA-256 and installs its distribution metadata and licence.
+For offline use, put a wheel in the adjacent `dist/` or in
+`../fontlab-python-instamix/dist/`. The installer deduplicates wheel paths
+and selects the newest eligible version, with a minimum of 1.0.13 final.
+If all local wheels are too old, build a newer wheel or move them out of
+`dist/`. If wheels for the same selected version differ, keep only the
+intended build. The installer preserves the previous package and metadata
+on download or validation failure and restores them on replacement failure.
 
-Standalone `.vfpy` entry points require FontLab or an explicit
+The standalone installer and project stubs require FontLab or an explicit
 `FONTLAB_DATA_DIR`, including when Instamix is already installed. Importing with
 the `install_vfpy_import` sentinel has no installation side effects. CLI and
 direct API data-folder defaults remain as described above.
 
 The installer uses the running FontLab Python version (3.11 outside the host).
-For editable checkouts use `fontlab-instamix bootstrap DIR` with Instamix already
-installed; the standalone installer consistently installs wheel bytes.
+The repository's own `install.vfpy` can copy its adjacent source tree without
+distribution metadata when its `dist/` has no wheel. Build a wheel for a
+sibling checkout. For an editable install use `fontlab-instamix bootstrap DIR`
+with Instamix already installed.
 Then in FontLab's Python panel:
 
 ```python
 import fontlab_instamix as im
-im.install("/path/to/com.example.hello.fontlabextz")
+im.install("path/to/com.example.hello.fontlabextz")
 im.install_packages("fonttools>=4")  # distribution requirements for scripts
 im.installed()  # installation records
 im.uninstall("com.example.hello")
 ```
 
-These calls use the data folder resolved above. Pass `data=Path("/scratch/FontLab 9")`
+These calls use the data folder resolved above. Pass `data=Path("scratch-fontlab").resolve()`
 to any of them to use an explicit folder (import `Path` from `pathlib`).
 
 ## Existing installation conflicts
@@ -66,9 +67,10 @@ to any of them to use an explicit folder (import `Path` from `pathlib`).
 Install order matters when a script moves from one pack to another. Update the
 pack that had the script first, then install the pack that has it now. For
 example, update FontLab Python Scriptmix before you install FontLab Python
-Examples. In the wrong order Instamix changes none of the pack's files. It names
-the pack that owns them and tells you to update that pack first. If that pack is
-already up to date, move the listed files to a backup folder outside Scripts.
+Examples. When a conflicting path still matches another pack's receipt,
+Instamix leaves the path in place and names that pack. If that pack is
+already up to date, move the listed paths to a backup folder outside Scripts,
+then rerun the installer.
 
 A receipt for a symlink does not authorize replacing a real directory now found
 there. Instamix reports these conflicts before changing a tracked project's files
@@ -113,8 +115,9 @@ New venvs read `<data>/python/<version>/site-packages` through a managed
 `.pth` file. An existing compatible venv whose site-packages resolves to that
 exact canonical directory is reused without adding or changing files. Packages install directly into that canonical directory, which
 FontLab already adds to its import path. FontLab need not process `.pth` files.
-An incompatible existing venv or unrelated `.pth` file is refused without
-replacement: inspect it and move it aside explicitly before retrying.
+Instamix refuses unrelated `.pth` files and incompatible venvs. Inside FontLab
+on Windows it can retarget an existing venv whose Python home uses a uv
+minor-version junction.
 
 Remote callers can pass `env.Target(version, platform, arch)` to
 `packages.install`, `packages.listed`, `packages.uninstall` and `venv.create`.
@@ -123,20 +126,24 @@ These provider APIs do not themselves contact FontLab.
 ## Command line
 
 ```sh
-uvx fontlab-python-instamix --help        # or: python -m fontlab_instamix
+uvx --from fontlab-python-instamix fontlab-instamix --help
 fontlab-instamix env                       # Python, platform, FontLab folders
-fontlab-instamix ext install Hello.fontlabextz some.fontlabext [--copy]
+fontlab-instamix ext install Hello.fontlabextz com.example.other.fontlabext --copy
 fontlab-instamix ext list
 fontlab-instamix ext uninstall com.example.hello
 fontlab-instamix pkg install fonttools "git+https://github.com/o/r"
-fontlab-instamix pkg list | pkg uninstall fonttools
+fontlab-instamix pkg list
+fontlab-instamix pkg uninstall fonttools
 fontlab-instamix wrap MyScript.py --id com.me.myscript --zip
 fontlab-instamix bootstrap path/to/project
 fontlab-instamix uv fetch                  # find uv or download it to <data>/python/uv
 fontlab-instamix venv                      # <data>/.venv for Python 3.11
 ```
 
-Every command takes `--data-dir`, so you can try it on a scratch folder.
+After installing, use `fontlab-instamix` or `python -m fontlab_instamix`
+with Python 3.11 or later. Put `--data-dir "$PWD/scratch-fontlab"` before
+the subcommand to try an install in a scratch folder. `wrap`, `pack` and
+`stub` use their own input and output paths.
 
 ## Extension format
 
@@ -147,26 +154,28 @@ A `com.example.hello.fontlabext` folder (reverse-DNS name) holds
 {"id": "com.example.hello", "name": "Hello", "version": "1.0.0",
  "min_fontlab": "9.1",
  "python": {"requires": ["fonttools>=4"], "packages": ["src/hello"]},
- "vars": {"family": "adamtrix"},
+ "vars": {"family": "Example Sans"},
  "install": [{"from": "scripts", "to": "Scripts/{}"},
              {"from": "encoding/*.enc", "to": "Encoding/{}"},
              {"from": "data", "to": "Data/{family}/"}]}
 ```
 
 Destinations start with a target (`Scripts`, `Actions`, `Codepage`, `Data`,
-`Encoding`, `site-packages`, any case). `.` is the target root, `{}` the
+`Encoding`, `Extensions`, `site-packages`, any case). Under `Extensions`,
+use a subfolder other than `Library` or `.instamix`. `.` is the target root, `{}` the
 extension name without `.fontlabext`, `{var}` a value from `vars`. Unknown
 variables, unknown targets and `..` are errors. Files are linked one by one
 (copied on Windows or when a symlink fails). A `.fontlabextz` is a zip holding
 one or more `.fontlabext` folders; absolute, drive-letter and `..` members are
-refused. Optional `install.vfpy` hooks in a zip run only with `--run-hooks`.
-Unknown manifest keys are errors, except `this_file`.
+refused. Zip hooks (`install.vfpy` or `install_<folder>.vfpy` beside the
+extension folder) run only with `--run-hooks`. Instamix reads `min_fontlab`
+as metadata. Unknown manifest keys are errors, except `this_file`.
 
 See `examples/com.example.hello.fontlabext`.
 
 ## Plugin drafts and selection helpers
 
-`wrap --kind reporter --plugin-id Demo --name Demo --entry demo:Demo --min-app-version 1.0.0` packages an existing App-compatible draft.
+`fontlab-instamix wrap demo.py --kind reporter --plugin-id Demo --name Demo --entry demo:Demo --min-app-version 1.2.31` packages an existing App-compatible draft.
 `gui.install_selected()` selects multiple archives/manifests; `folder=True`
 chooses one extension directory. See [examples and API](examples/plugins.md).
 
@@ -175,7 +184,7 @@ chooses one extension directory. See [examples and API](examples/plugins.md).
 `fontlab-instamix stub DIR` writes `install.vfpy` (`--force` replaces an
 existing file). In a checkout with `pyproject.toml`, the bootstrap uses an installed
 Instamix release of at least 1.0.13 with both migration and destination checks.
-It also accepts developer checkouts with the required API. If it needs a
+It also accepts linked checkouts and local-version builds with the required API. If it needs a
 replacement, it uses the standalone wheel installer. A failed replacement
 restores the previous package, metadata and imports.
 It then calls `bootstrap.install_project(__file__)`. The canonical resource is
@@ -201,7 +210,7 @@ id = "com.example.tool"           # required, reverse-DNS
 name = "Tool"
 packages = ["src/tool"]           # default: [tool.hatch.build.targets.wheel] packages
 scripts = ["tools/Extra"]         # top-level Scripts/ is always included
-extensions = "Extensions"         # .fontlabext folders and <kind>/<Name>.fontlab<Kind> bundles
+extensions = "Extensions"         # .fontlabext folders and <kind>/<Name>.fontlab<kind> bundles
 dependencies = ["fontlab-fly>=1"] # default: [project] dependencies
 init-script = false               # default: true only for com.fontlab.fontlabapp
 ```
@@ -209,9 +218,13 @@ init-script = false               # default: true only for com.fontlab.fontlabap
 It matches the legacy `install.vfpy`:
 
 - Top-level `Scripts/` maps onto FontLab's `Scripts/`; other listed folders map to `Scripts/<path>`. `__pycache__`, `*.pyc`, `*.vfpyc` and `.DS_Store` are skipped.
-- Bundles go to `Extensions/<kind>/<Name>.fontlab<Kind>`.
+- Plugin bundles with `plugin.json` go to `Extensions/<kind>/<Name>.fontlab<kind>`.
+  Bundled `.fontlabext` folders get separate install records.
 - Dependency markers are evaluated for FontLab's Python 3.11 on the host OS. Specs that do not apply are skipped; `METADATA` keeps all of them.
-- The version comes from the static `[project].version`, then the hatch-vcs version file, `PKG-INFO`, `git describe` and the fallback version.
+- The version comes from the static `[project].version` first. For dynamic
+  versions, Git checkouts try `git describe` before the hatch-vcs version
+  file and `PKG-INFO`. Other sources try those files first. The fallback
+  version applies when none is available.
 - `<dist>-<version>.dist-info` (INSTALLER `fontlab-instamix`) is written so `importlib.metadata` finds the package. Uninstall removes it and never follows the editable package link.
 - `Scripts/Instamix/` holds `List Extensions.py` and `Uninstall <id>.py`.
 - For fontlabapp, the `fontlabapp.plugins` block is added to `initScript.py`, and removed again on uninstall; `initScript.py` is deleted if nothing else is in it. Empty folders under `Scripts/` that instamix created are pruned too (never `Scripts/` itself, never a folder that existed before install).
@@ -225,10 +238,12 @@ It matches the legacy `install.vfpy`:
 
 ```sh
 ./test.sh        # requires uv and preinstalled matching CPython 3.11 for offline venv test
-./build.sh       # wheel + sdist into dist/
+ALLOW_DEV=1 ./build.sh  # development wheel, sdist and install.vfpy in dist/
 ```
 
-Run `./publish.sh` from the release checkout with an authenticated GitHub CLI.
+For a release build, `./build.sh` requires a clean tracked tree and a
+`vX.Y.Z` tag at HEAD. Run `./publish.sh` from the release checkout with
+an authenticated GitHub CLI.
 It runs `./release.sh` to prepare the tag, push it and build locally, then
 dispatches `release.yml` for the tagged build, GitHub release and PyPI upload
 through Trusted Publishing.
@@ -260,7 +275,7 @@ prerelease, development or unrecognized version. Run `fontlab-instamix --remote 
 `--remote pkg install uharfbuzz`,
 `--remote pkg list`, `--remote pkg uninstall NAME`, `--remote ext install PATH`,
 `--remote ext list`, `--remote ext uninstall ID`, or `--remote venv`.
-`--remote --bridge /path/to/executable` selects one Remopy bridge executable.
+`--remote --bridge path/to/executable` selects one Remopy bridge executable.
 For a bundled bridge, setup opens its FontLab app. With an external bridge
 wrapper, setup uses the default installation or the user's Applications folder
 on macOS if the system installation is absent.

@@ -34,8 +34,8 @@ Restart FontLab after an install. FontLab reads Scripts, plugins and site-packag
 
 ```python
 import fontlab_instamix as im
-im.install("/path/to/com.example.countglyphs.fontlabextz")
-im.install_project("/path/to/project")
+im.install("path/to/com.example.countglyphs.fontlabextz")
+im.install_project("path/to/project")
 im.installed()
 im.uninstall("com.example.countglyphs")
 ```
@@ -53,8 +53,9 @@ For each install instamix writes:
 - the package files in FontLab's folders: Scripts, Encoding, Codepage, Actions, Data, `Extensions/<kind>/` and `python/3.11/site-packages`
 - `Extensions/Library/<id>.fontlabext`, holding the manifest
 - `Extensions/.instamix/<id>.json`, a ledger of every placed path, and a line in `Extensions/.instamix/install.log`
-- `Scripts/Instamix/List Extensions.py` and `Scripts/Instamix/Uninstall <id>.py`, so users can manage installs from the Scripts menu
-- for a project, a `<name>-<version>.dist-info` folder whose `INSTALLER` reads `fontlab-instamix`
+- for a project, the launchers `Scripts/Instamix/List Extensions.py` and
+  `Scripts/Instamix/Uninstall <id>.py`, and a `<name>-<version>.dist-info`
+  folder whose `INSTALLER` reads `fontlab-instamix`
 
 ## Uninstall
 
@@ -62,8 +63,18 @@ For each install instamix writes:
 fontlab-instamix ext uninstall com.example.mytools
 ```
 
-Instamix removes the paths in the ledger. A file the user changed after the install stays in place and is reported. PyPI dependencies stay installed, because other packages may need them; remove them with `pkg uninstall`.
+Instamix uses the ledger and reports changed copies and retargeted links it
+keeps. Save edits made through extension symlinks before uninstalling.
+PyPI dependencies stay installed because other packages may need them.
+Remove them with `fontlab-instamix pkg uninstall NAME`.
 
 ## Update
 
-Install the new version over the old one. Instamix removes the files the old version placed, then places the new ones. If anything fails, it rolls back to the previous version.
+Install the new version over the old one. If the installer names another pack
+that owns a conflicting path, update that pack first. If it is already up to
+date, move the listed paths to a backup folder outside the install destinations,
+then rerun the installer. Preserve backups and install receipts.
+
+Instamix restores the previous files and receipt if replacement fails.
+Already installed dependencies or bundled extensions can remain after a
+later failure. Check the installer output for completed and incomplete installs.

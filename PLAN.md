@@ -1,8 +1,8 @@
 ---
-this_file: fontlab-python-instamix/PLAN.md
+this_file: PLAN.md
 ---
 
-# fontlab-python-instamix plan (issue 256)
+# Instamix verification plan
 
 Native checks require the approved serialized guard and owned fixtures. The
 consumer execution and owner-folder recovery holds remain in force.
@@ -36,3 +36,11 @@ consumer execution and owner-folder recovery holds remain in force.
 
 - **Verify Issue 259's 1.0.13 minimum and released-stub upgrade in FontLab 9 for Windows.**
   Start with an owned 1.0.12 installation. Verify that the released stub upgrades it and that the expected provider imports before installing the project.
+
+- **Check the 1.0.21 documentation in the light theme.**
+  Check FontLab navigation, text contrast and code examples with the remote
+  theme assets loaded.
+
+- **Verify 1.0.21 publication after authorization.**
+  Check exact-commit CI, matching GitHub and PyPI wheel and sdist artifacts,
+  installed metadata and licence, and the live documentation and installer download.

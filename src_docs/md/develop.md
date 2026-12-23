@@ -44,7 +44,7 @@ print(hello(), len(package.glyphs()) if package else "no font open")
 Add a `[tool.fontlab-install]` table to `pyproject.toml` (see [Package](package.md)) and install the checkout once:
 
 ```sh
-uvx fontlab-python-instamix bootstrap .
+uvx --from fontlab-python-instamix fontlab-instamix bootstrap .
 ```
 
 Instamix links each file instead of copying it, so the installed script and package are your working files:
@@ -70,11 +70,11 @@ For an editor or a type checker, `fontlab-instamix venv` creates or verifies `<d
 
 ## Test without FontLab
 
-Point every command at a scratch folder to see exactly which files an install places:
+Point the install at a scratch folder to see which files it places:
 
 ```sh
-uvx fontlab-python-instamix --data-dir /tmp/fl bootstrap .
-find /tmp/fl -type f
+uvx --from fontlab-python-instamix fontlab-instamix --data-dir "$PWD/scratch-fontlab" bootstrap .
+find scratch-fontlab \( -type f -o -type l \)
 ```
 
 This proves the layout, not the behaviour. Run scripts and plugins in FontLab before you release them: an offline check cannot show menus, drawing, Undo or the state of an open font.

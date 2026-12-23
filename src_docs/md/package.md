@@ -26,7 +26,13 @@ com.example.hello.fontlabext/
              {"from": "encoding/*.enc", "to": "Encoding/{}"}]}
 ```
 
-Each `install` entry copies or links the files under `from` into `to`. A destination starts with a target: `Scripts`, `Actions`, `Codepage`, `Data`, `Encoding` or `site-packages`, in any case. `.` is the target root, `{}` is the extension name without `.fontlabext`, and `{var}` is a value from the manifest's `vars`. Unknown variables, unknown targets, `..` and unknown manifest keys (other than `this_file`) are errors, so a typo fails the install instead of placing files in the wrong folder.
+Each `install` entry copies or links the files under `from` into `to`. A
+destination starts with a case-insensitive target such as `Scripts`,
+`Actions`, `Codepage`, `Data`, `Encoding` or `site-packages`. For
+`Extensions`, use a subfolder other than `Library` or `.instamix`. `.` is
+the target root, `{}` is the extension name without `.fontlabext`, and
+`{var}` comes from `vars`. Unknown variables, unknown targets, `..` and
+unknown manifest keys (other than `this_file`) are errors.
 
 A manifest can also name Python packages and requirements:
 
@@ -70,11 +76,16 @@ dependencies = ["fonttools>=4.50"]
 - `id` is required and must be reverse-DNS. It names the extension record and the uninstaller.
 - `name` should be the distribution name from `[project].name`. Instamix uses it for the `<name>-<version>.dist-info` folder it writes into site-packages.
 - `packages` lists package folders to place in `<data>/python/3.11/site-packages`.
-- `scripts` is a folder whose subfolders become FontLab Scripts menu folders. `Scripts/MyTools/SayHello.py` installs as `Scripts/MyTools/SayHello.py`.
-- `extensions` is a folder of [plugin bundles](plugins.md) (`<kind>/<Name>.fontlab<Kind>`).
+- Instamix includes the top-level `Scripts/` directory automatically. Use
+  `scripts` to list extra source folders for the Scripts menu.
+- `extensions` names a folder containing [plugin bundles](plugins.md)
+  (`<kind>/<Name>.fontlab<kind>`) or `.fontlabext` folders.
 - `dependencies` are PEP 508 requirements. Instamix installs them with uv, evaluating markers for Python 3.11 on the host system. A dependency on another FontLab project that is checked out beside yours is installed from that checkout.
 
-Instamix skips `__pycache__`, `*.pyc`, `*.vfpyc` and `.DS_Store`. It reads the version from `[project].version`, a hatch-vcs version file, `PKG-INFO` or `git describe`, in that order.
+Instamix skips `__pycache__`, `*.pyc`, `*.vfpyc` and `.DS_Store`. It reads a
+static `[project].version` first. For dynamic versions, Git checkouts try
+`git describe` before the hatch-vcs version file and `PKG-INFO`. Other
+sources try those files first.
 
 ### The `install.vfpy` stub
 
@@ -84,7 +95,13 @@ Users install a project by opening `install.vfpy` in FontLab. Write the stub wit
 fontlab-instamix stub .
 ```
 
-The stub imports an installed instamix 1.0.13 or later. If the provider is missing or incompatible, the stub prefers the newest compatible Instamix wheel from `dist/` or `../fontlab-python-instamix/dist/`. With no local wheel it downloads one from PyPI and checks its SHA-256. If that fails, the older copy is put back. Then it installs the project and shows a message with the id and version. Commit the stub; rerun `stub --force` to update it.
+The stub imports installed Instamix 1.0.13 or later if it has the required
+installer API. It also accepts linked checkouts and local-version builds
+with that API. If it needs a replacement, it prefers the newest eligible
+wheel from `dist/` or `../fontlab-python-instamix/dist/`. With no local wheel
+it downloads one from PyPI and checks its SHA-256. It preserves the previous
+provider if installation fails. Commit the stub and run
+`fontlab-instamix stub . --force` to update it.
 
 ## Which to choose
 

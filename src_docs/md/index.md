@@ -30,18 +30,22 @@ distributed under the [project licence](assets/LICENSE).
 | Extension | a `.fontlabext` folder or a `.fontlabextz` zip with a `manifest.fontlabextj`                    | scripts, encodings, codepages, actions and data files; no Python packaging                          |
 | Project   | a repository with `pyproject.toml`, a `[tool.fontlab-install]` table and an `install.vfpy` stub | Python packages, scripts and plugin bundles, with dependencies on PyPI or on other FontLab projects |
 
-Both routes end in the same place. Instamix writes an extension record under `<data>/Extensions/Library/`, places the files in FontLab's folders and adds an uninstaller to the Scripts menu.
+Both routes place files in FontLab's folders and record them under
+`<data>/Extensions/.instamix/`. Project installs also add an uninstaller
+to the Scripts menu.
 
 ## Try it in two minutes
 
-Every command takes `--data-dir`, so you can try instamix on a scratch folder without touching your FontLab:
+Put `--data-dir` before the subcommand to try an installation in a scratch folder:
 
 ```sh
 git clone https://github.com/fontlabcom/fontlab-python-instamix
 cd fontlab-python-instamix
-uvx fontlab-python-instamix --data-dir /tmp/fl ext install examples/com.example.hello.fontlabext
-uvx fontlab-python-instamix --data-dir /tmp/fl ext list
-uvx fontlab-python-instamix --data-dir /tmp/fl ext uninstall com.example.hello
+uvx --from fontlab-python-instamix fontlab-instamix --data-dir "$PWD/scratch-fontlab" ext install examples/com.example.hello.fontlabext
+uvx --from fontlab-python-instamix fontlab-instamix --data-dir "$PWD/scratch-fontlab" ext list
+uvx --from fontlab-python-instamix fontlab-instamix --data-dir "$PWD/scratch-fontlab" ext uninstall com.example.hello
 ```
 
-The first command prints `installed com.example.hello 1.0.0 (4 paths)`. The extension's script lands in `/tmp/fl/Scripts/com.example.hello/` and its encoding in `/tmp/fl/Encoding/com.example.hello/`.
+The install prints the extension ID, version and path count. The script lands
+in `scratch-fontlab/Scripts/com.example.hello/` and the encoding in
+`scratch-fontlab/Encoding/com.example.hello/`.
