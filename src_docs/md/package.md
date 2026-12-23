@@ -21,7 +21,7 @@ com.example.hello.fontlabext/
 
 ```json
 {"id": "com.example.hello", "name": "Hello", "version": "1.0.0",
- "min_fontlab": "9.0",
+ "min_fontlab": "9.1",
  "install": [{"from": "scripts", "to": "Scripts/{}"},
              {"from": "encoding/*.enc", "to": "Encoding/{}"}]}
 ```
@@ -84,7 +84,7 @@ Users install a project by opening `install.vfpy` in FontLab. Write the stub wit
 fontlab-instamix stub .
 ```
 
-The stub imports an installed instamix 1.0.13 or later. If there is none, or the installed one is older, it uses a sibling `fontlab-python-instamix` checkout, or downloads the instamix wheel from PyPI and checks its SHA-256. If that fails, the older copy is put back. Then it installs the project and shows a message with the id and version. Commit the stub; rerun `stub --force` to update it.
+The stub imports an installed instamix 1.0.13 or later. If the provider is missing or incompatible, the stub prefers the newest compatible Instamix wheel from `dist/` or `../fontlab-python-instamix/dist/`. With no local wheel it downloads one from PyPI and checks its SHA-256. If that fails, the older copy is put back. Then it installs the project and shows a message with the id and version. Commit the stub; rerun `stub --force` to update it.
 
 ## Which to choose
 

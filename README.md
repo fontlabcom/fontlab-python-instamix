@@ -4,8 +4,8 @@ this_file: README.md
 
 # fontlab-python-instamix
 
-Installs extensions, scripts and Python packages into FontLab 9. Stdlib only,
-runs inside FontLab's embedded Python 3.11 and from an ordinary terminal.
+Use Instamix to install and update scripts, plugins and Python packages in
+FontLab 9.1 or later. Run it in FontLab’s Python panel or from a terminal.
 
 Documentation: <https://code.fontlab.com/fontlab-python-instamix/>
 
@@ -19,7 +19,7 @@ Documentation: <https://code.fontlab.com/fontlab-python-instamix/>
   through [uv](https://docs.astral.sh/uv/), run as its own binary (never
   through `sys.executable`, which is FontLab itself on Windows).
 - **Projects**: a repository with `[tool.fontlab-install]` in its
-  `pyproject.toml` installs itself with a two-line `install.vfpy`.
+  `pyproject.toml` installs itself with a generated `install.vfpy`.
 
 `<data>` is FontLab's data folder: `--data-dir`, else `$FONTLAB_DATA_DIR`,
 else `fontlab.flPreferences().dataPathDefault`, else
@@ -29,7 +29,7 @@ else `fontlab.flPreferences().dataPathDefault`, else
 ## Install inside FontLab
 
 [Download the single install.vfpy](https://code.fontlab.com/fontlab-python-instamix/install.vfpy)
-and open it in FontLab 9 (File > Open). It installs the
+and open it in FontLab 9.1 or later (File > Open). It installs the
 compatible PyPI wheel with SHA-256 verification, including distribution metadata
 and its licence. An adjacent `dist/` wheel or a sibling
 `../fontlab-python-instamix/dist/` wheel works offline. The installer deduplicates
@@ -138,7 +138,7 @@ A `com.example.hello.fontlabext` folder (reverse-DNS name) holds
 
 ```json
 {"id": "com.example.hello", "name": "Hello", "version": "1.0.0",
- "min_fontlab": "9.0",
+ "min_fontlab": "9.1",
  "python": {"requires": ["fonttools>=4"], "packages": ["src/hello"]},
  "vars": {"family": "adamtrix"},
  "install": [{"from": "scripts", "to": "Scripts/{}"},
@@ -167,9 +167,10 @@ chooses one extension directory. See [examples and API](examples/plugins.md).
 
 `fontlab-instamix stub DIR` writes `install.vfpy` (`--force` replaces an
 existing file). In a checkout with `pyproject.toml`, the bootstrap uses an installed
-Instamix with callable `extension.preflight_plugin_migration`, otherwise the same
-validated wheel installer as the standalone file. Older providers such as 1.0.7
-are replaced; a failed replacement restores their package, metadata and imports.
+Instamix release of at least 1.0.13 with both migration and destination checks.
+It also accepts developer checkouts with the required API. If it needs a
+replacement, it uses the standalone wheel installer. A failed replacement
+restores the previous package, metadata and imports.
 It then calls `bootstrap.install_project(__file__)`. The canonical resource is
 `src/fontlab_instamix/stub_install.vfpy`; generated copies are checked for parity.
 

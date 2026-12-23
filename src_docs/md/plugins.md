@@ -8,18 +8,18 @@ A plugin is a folder bundle that FontLab loads at launch through the `fontlabapp
 
 | Kind       | Folder      | Bundle suffix      | Base class |
 | ---------- | ----------- | ------------------ | ---------- |
-| `reporter` | `reporters` | `.fontlabReporter` | `Reporter` |
-| `filter`   | `filters`   | `.fontlabFilter`   | `Filter`   |
-| `tool`     | `tools`     | `.fontlabTool`     | `Tool`     |
-| `palette`  | `palettes`  | `.fontlabPalette`  | `Palette`  |
-| `general`  | `general`   | `.fontlabGeneral`  | `General`  |
+| `reporter` | `reporters` | `.fontlabreporter` | `Reporter` |
+| `filter`   | `filters`   | `.fontlabfilter`   | `Filter`   |
+| `tool`     | `tools`     | `.fontlabtool`     | `Tool`     |
+| `palette`  | `palettes`  | `.fontlabpalette`  | `Palette`  |
+| `general`  | `general`   | `.fontlabgeneral`  | `General`  |
 
 [fontlab-python-plugmix](https://github.com/fontlabcom/fontlab-python-plugmix) holds working examples of each kind.
 
 ## A reporter bundle
 
 ```text
-Extensions/reporters/NodeCount.fontlabReporter/
+Extensions/reporters/NodeCount.fontlabreporter/
   plugin.json
   node_count.py
 ```
@@ -33,7 +33,7 @@ Extensions/reporters/NodeCount.fontlabReporter/
   "kind": "reporter",
   "version": "1.0.0",
   "entry": "node_count:NodeCount",
-  "min_app_version": "1.2.10"
+  "min_app_version": "1.2.31"
 }
 ```
 
@@ -66,16 +66,16 @@ class NodeCount(Reporter):
 
 ## How bundles are installed and loaded
 
-Point `extensions` in `[tool.fontlab-install]` at the folder that holds the kind subfolders, and declare the framework as a dependency:
+Run App’s `install.vfpy` first to add its startup hook. Point `extensions` in `[tool.fontlab-install]` at the folder that holds the kind subfolders, and declare the framework as a dependency:
 
 ```toml
 [tool.fontlab-install]
 id = "com.example.mytools"
 name = "my-fontlab-tools"
 extensions = "Extensions"
-dependencies = ["fontlab-fontlabapp>=1.2.10", "fontlab-fly>=1.3.0"]
+dependencies = ["fontlab-fontlabapp>=1.2.31", "fontlab-fly>=1.3.0"]
 ```
 
-`bootstrap` links each bundle that holds a `plugin.json` to `<data>/Extensions/<kind>/<Name>.fontlab<Kind>`. At launch, `fontlabapp.plugins` discovers the bundles, imports their entry modules and registers them with FontLab's interface. A bundle with an invalid manifest or a failing import is logged and skipped; the other plugins still load.
+`bootstrap` links each bundle that holds a `plugin.json` to `<data>/Extensions/<kind>/<Name>.fontlab<kind>`. At launch, `fontlabapp.plugins` discovers the bundles, imports their entry modules and registers them with FontLab's interface. A bundle with an invalid manifest or a failing import is logged and skipped; the other plugins still load.
 
 Plugin code is trusted Python that runs in FontLab with full access. Restart FontLab to load a changed bundle.

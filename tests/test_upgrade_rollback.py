@@ -2,6 +2,8 @@
 """Failed upgrades preserve the installed bytes, links and ownership record."""
 
 import os
+import py_compile
+from pathlib import Path
 
 import pytest
 
@@ -155,3 +157,49 @@ def test_upgrade_when_old_directory_survives_then_mode_not_reapplied(
         bootstrap.install_project(root, data, copy=copy)
     assert snapshot(data) == before
     assert metadata not in changed_modes
+
+
+def test_copy_upgrade_after_import_replaces_package_and_metadata(
+    tmp_path: Path,
+) -> None:
+    root = project(tmp_path / "project")
+    data = tmp_path / "data"
+    bootstrap.install_project(root, data, copy=True)
+    site = env.site_packages(data)
+    installed = site / "demo/__init__.py"
+    bytecode = Path(py_compile.compile(str(installed), doraise=True))
+    assert bytecode.is_file()
+    root = root.rename(tmp_path / "new_release")
+
+    config = root / "pyproject.toml"
+    config.write_text(config.read_text().replace('version="1.0"', 'version="2.0"'))
+    (root / "src/demo/__init__.py").write_text("VALUE = 2\n")
+    bootstrap.install_project(root, data, copy=True)
+    assert installed.read_text() == "VALUE = 2\n"
+    assert not bytecode.exists()
+    assert not (site / "demo-1.0.dist-info").exists()
+    assert (site / "demo-2.0.dist-info/METADATA").is_file()
+
+
+def test_copy_upgrade_preserves_owner_link_in_retired_package_cache(
+    tmp_path: Path,
+) -> None:
+    root = project(tmp_path / "project")
+    data = tmp_path / "data"
+    bootstrap.install_project(root, data, copy=True)
+    cache = env.site_packages(data) / "demo/__pycache__"
+    cache.mkdir()
+    link = cache / "owner.pyc"
+    link.symlink_to(root / "pyproject.toml")
+
+    before = snapshot(data)
+    with pytest.raises(extension.InstallError, match="overwrite"):
+        bootstrap.install_project(root, data, copy=True)
+    assert snapshot(data) == before
+
+    (root / "src/demo").rename(root / "src/other")
+    config = root / "pyproject.toml"
+    config.write_text(config.read_text().replace("src/demo", "src/other"))
+    bootstrap.install_project(root, data, copy=True)
+    assert link.is_symlink()
+    assert link.samefile(config)

@@ -4,7 +4,7 @@ this_file: src_docs/md/develop.md
 
 # Develop
 
-FontLab 9 runs Python 3.11 inside the application. Your code reaches it through FontLab's data folder, which instamix calls `<data>`:
+Develop scripts and plugins for FontLab 9.1 or later using its embedded Python 3.11. Your code reaches it through FontLab's data folder, which instamix calls `<data>`:
 
 | Folder                                                                    | What FontLab does with it                                                                  |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -25,7 +25,7 @@ my-fontlab-tools/
   install.vfpy              # instamix stub, written by `fontlab-instamix stub .`
   src/mytools/__init__.py   # importable package: shared code
   Scripts/MyTools/SayHello.py
-  Extensions/reporters/NodeCount.fontlabReporter/   # optional plugin bundle
+  Extensions/reporters/NodeCount.fontlabreporter/   # optional plugin bundle
 ```
 
 A script is a plain Python file. Start it with an `#FLM:` comment that names it, keep the logic in your package, and keep the script short:
@@ -77,4 +77,4 @@ uvx fontlab-python-instamix --data-dir /tmp/fl bootstrap .
 find /tmp/fl -type f
 ```
 
-This proves the layout, not the behaviour. Run scripts and plugins in FontLab 9 before you release them: an offline check cannot show menus, drawing, Undo or the state of an open font.
+This proves the layout, not the behaviour. Run scripts and plugins in FontLab before you release them: an offline check cannot show menus, drawing, Undo or the state of an open font.

@@ -190,3 +190,16 @@ def test_uv_run_when_user_sets_install_dir_then_kept(data, tmp_path, monkeypatch
 def test_uv_run_when_macos_then_environment_inherited(data, monkeypatch):
     monkeypatch.setattr(sys, "platform", "darwin")
     assert uv.run_env(data) is None
+
+
+def test_uninstall_preserves_owner_directory_named_like_bytecode(data: Path) -> None:
+    site = env.site_packages(data)
+    owner = site / "demo/__pycache__/owner.pyc/notes.txt"
+    owner.parent.mkdir(parents=True)
+    owner.write_text("keep")
+    (site / "demo/module.py").write_text("")
+    info = site / "demo-1.0.dist-info"
+    info.mkdir()
+    (info / "RECORD").write_text("demo/module.py,,\n")
+    packages.uninstall(data, "demo")
+    assert owner.read_text() == "keep"

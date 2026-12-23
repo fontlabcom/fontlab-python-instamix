@@ -4,6 +4,8 @@ this_file: src_docs/md/reference.md
 
 # Reference
 
+Look up the commands, Python calls and manifest fields for installing and removing FontLab extensions and packages.
+
 ## Command line
 
 Run `uvx fontlab-python-instamix`, `fontlab-instamix` after installing, or `python -m fontlab_instamix`. Every command takes `--data-dir`.
@@ -62,7 +64,7 @@ im.data_dir()
 | `id`          | reverse-DNS id, matching the folder name           |
 | `name`        | display name                                       |
 | `version`     | version string                                     |
-| `min_fontlab` | minimum FontLab version                            |
+| `min_fontlab` | declared minimum (not enforced by Instamix)        |
 | `description` | short description                                  |
 | `python`      | `requires` (PEP 508 list) and `packages` (folders) |
 | `vars`        | values for `{var}` in destinations                 |

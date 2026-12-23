@@ -2,15 +2,17 @@
 this_file: TODO.md
 ---
 
-# Remaining Issue 256 work
+# Remaining FontLab checks
 
-- [ ] Qualify the released Issue 271 installer and updated consumer stubs on macOS and Windows in the admitted native lane.
-- [ ] Qualify exact-canonical shared site-packages reuse in FontLab on macOS and Windows.
-- [ ] Qualify the script-first remote CLI against live FontLab on macOS and Windows.
-- [ ] Qualify Wine/CrossOver provider execution and remote hook submission.
-- [ ] Qualify native PythonQt multi-file and folder selection.
-- [ ] Verify App and Instamix environment routing in the maintained consumer cohort on macOS and Windows/CrossOver.
-- [ ] Qualify generated-file rollback on native macOS and Windows installations.
-- [ ] Verify that the paired App loader discovers generated lowercase plugin bundles and that Plugmix installs on macOS and Windows.
-- [ ] Verify Issue 259 junction repair in FontLab 9 for Windows.
-- [ ] Verify Issue 259's 1.0.13 minimum and released-stub upgrade in FontLab 9 for Windows.
+On macOS and Windows, use the approved native test environment.
+
+- [ ] Run the released installer and consumer stubs with two wheel versions. Check that the newest compatible wheel wins and conflicts preserve edited files and receipts.
+- [ ] Reuse a virtual environment pointing at FontLab’s own site-packages. Check links and imports in both Python interpreters.
+- [ ] Run the remote CLI against FontLab. Check setup before discovery, package installation and imports after refresh.
+- [ ] Check that App and Instamix choose the right data folder and interpreter for each consumer, including CrossOver.
+- [ ] Run the provider and submit a remote hook in Wine or CrossOver.
+- [ ] Test PythonQt selection of several files, one folder and cancellation.
+- [ ] Force a replacement failure and check restored files, permissions and receipts.
+- [ ] Install Plugmix and check that App discovers generated lowercase bundles.
+- [ ] On Windows, repair a virtual environment using a uv junction and check existing imports.
+- [ ] On Windows, use the released stub to upgrade Instamix 1.0.12 to at least 1.0.13 before project installation.

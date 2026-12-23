@@ -126,6 +126,19 @@ def require_inside(data: Path, path: Path) -> None:
         raise ValueError(f"destination escapes the data folder: {path}")
 
 
+def removable_bytecode_cache(path: Path) -> bool:
+    """Only plain bytecode files can be discarded during upgrade or uninstall."""
+    return (
+        path.name == "__pycache__"
+        and not path.is_symlink()
+        and path.is_dir()
+        and all(
+            item.suffix == ".pyc" and not item.is_symlink() and item.is_file()
+            for item in path.iterdir()
+        )
+    )
+
+
 def check_folders(data: Path, *, version: str | None = None) -> list[Path]:
     """Check every standard directory before creating any of them."""
     folders = [Path(data) / name for name in (*STANDARD_FOLDERS, "Extensions/Library")]

@@ -4,7 +4,7 @@ this_file: src_docs/md/index.md
 
 # FontLab Instamix
 
-Instamix is the installer that FontLab 9 scripts, Python packages and plugins use to reach a user's FontLab. It is a stdlib-only Python package, so it runs inside FontLab's embedded Python 3.11 as well as from a terminal, and it records every file it places, so an uninstall removes exactly what it installed.
+Instamix installs scripts, plugins and Python packages in FontLab 9.1 or later. You can try an installation in a scratch folder, then ship the same project with an installer users can open in FontLab.
 
 This site is a guide for FontLab developers. It follows one piece of work from the first line of code to a user's Scripts menu:
 
@@ -19,7 +19,7 @@ The [reference](reference.md) lists every command, manifest key and project key.
 ## Install Instamix
 
 [Download install.vfpy](https://code.fontlab.com/fontlab-python-instamix/install.vfpy)
-and open it with **File > Open** in FontLab 9.
+and open it with **File > Open** in FontLab 9.1 or later.
 It bootstraps Instamix without another Python package installer. The script is
 distributed under the [project licence](assets/LICENSE).
 

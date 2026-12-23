@@ -154,11 +154,7 @@ def _prune(site: Path, info: Path, parents: set[Path]) -> None:
             if folder.is_symlink() or not folder.is_dir():
                 break
             cache = folder / "__pycache__"
-            if (
-                cache.is_dir()
-                and not cache.is_symlink()
-                and all(c.suffix == ".pyc" for c in cache.iterdir())
-            ):
+            if env.removable_bytecode_cache(cache):
                 shutil.rmtree(cache)
             if any(folder.iterdir()):
                 break

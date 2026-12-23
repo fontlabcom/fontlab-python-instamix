@@ -341,17 +341,7 @@ def preflight_destinations(
         if entry["kind"] != "dir":
             return True
         for child in path.iterdir():
-            if (
-                child.name == "__pycache__"
-                and child.is_dir()
-                and not child.is_symlink()
-                and all(
-                    item.is_file() and not item.is_symlink() and item.suffix == ".pyc"
-                    for item in child.iterdir()
-                )
-            ):
-                continue
-            if not removable(child):
+            if not env.removable_bytecode_cache(child) and not removable(child):
                 return False
         return True
 
@@ -667,13 +657,7 @@ def _drop_bytecode(folder: Path) -> None:
     them writes byte code that would otherwise block removing the folder on reinstall.
     """
     cache = folder / "__pycache__"
-    if (
-        folder.is_dir()
-        and not folder.is_symlink()
-        and cache.is_dir()
-        and not cache.is_symlink()
-        and all(child.is_file() and child.suffix == ".pyc" for child in cache.iterdir())
-    ):
+    if not folder.is_symlink() and env.removable_bytecode_cache(cache):
         shutil.rmtree(cache)
 
 
