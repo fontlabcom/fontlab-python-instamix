@@ -15,6 +15,6 @@ On macOS and Windows, use the approved native test environment.
 - [ ] Force a replacement failure and check restored files, permissions and receipts.
 - [ ] Install Plugmix and check that App discovers generated lowercase bundles.
 - [ ] On Windows, repair a virtual environment using a uv junction and check existing imports.
-- [ ] On Windows, use the released stub to upgrade Instamix 1.0.12 to at least 1.0.13 before project installation.
+- [ ] On Windows, use the released stub to upgrade Instamix 1.0.12 to at least 1.0.21 before project installation.
 - [ ] Check the 1.0.21 documentation in the light theme with remote assets loaded.
-- [ ] After authorized publication, verify exact-commit CI, matching GitHub and PyPI artifacts, installed metadata and licence, and the live documentation and installer download.
+- [ ] Verify exact-commit CI, matching GitHub and PyPI artifacts, installed metadata and licence, and the live documentation and installer download for 1.0.21.

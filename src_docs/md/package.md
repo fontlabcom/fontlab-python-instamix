@@ -95,7 +95,7 @@ Users install a project by opening `install.vfpy` in FontLab. Write the stub wit
 fontlab-instamix stub .
 ```
 
-The stub imports installed Instamix 1.0.13 or later if it has the required
+The stub imports installed Instamix 1.0.21 or later if it has the required
 installer API. It also accepts linked checkouts and local-version builds
 with that API. If it needs a replacement, it prefers the newest eligible
 wheel from `dist/` or `../fontlab-python-instamix/dist/`. With no local wheel

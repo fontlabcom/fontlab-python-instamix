@@ -34,13 +34,13 @@ consumer execution and owner-folder recovery holds remain in force.
 - **Verify Issue 259 junction repair in FontLab 9 for Windows.**
   Use an owned existing venv whose home points to a uv minor-version junction. Verify in-place repair and imports of packages already installed in that venv.
 
-- **Verify Issue 259's 1.0.13 minimum and released-stub upgrade in FontLab 9 for Windows.**
-  Start with an owned 1.0.12 installation. Verify that the released stub upgrades it and that the expected provider imports before installing the project.
+- **Verify the released-stub upgrade in FontLab 9 for Windows (Issue 259).**
+  Start with an owned 1.0.12 installation. Verify that the released stub upgrades it to 1.0.21 or later and imports that version before installing the project.
 
 - **Check the 1.0.21 documentation in the light theme.**
   Check FontLab navigation, text contrast and code examples with the remote
   theme assets loaded.
 
-- **Verify 1.0.21 publication after authorization.**
+- **Verify 1.0.21 publication.**
   Check exact-commit CI, matching GitHub and PyPI wheel and sdist artifacts,
   installed metadata and licence, and the live documentation and installer download.

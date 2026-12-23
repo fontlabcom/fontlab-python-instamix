@@ -609,13 +609,13 @@ def test_stub_ensure_when_old_instamix_installed_then_replaced(
             "fontlab_instamix/extension.py": "def preflight_plugin_migration(*args): pass\ndef preflight_destinations(*args): pass\n",
             "fontlab_instamix/gui.py": "def message(text): pass\n",
             "fontlab_instamix/bootstrap.py": "def install_project(path): return []\ndef _legacy_rollback(*args): pass\n",
-            "fontlab_python_instamix-1.0.13.dist-info/METADATA": "Name: fontlab-python-instamix\nVersion: 1.0.13\n",
-            "fontlab_python_instamix-1.0.13.dist-info/RECORD": "",
-            "fontlab_python_instamix-1.0.13.dist-info/WHEEL": "",
-            "fontlab_python_instamix-1.0.13.dist-info/licenses/LICENSE": "owned fixture",
+            "fontlab_python_instamix-1.0.21.dist-info/METADATA": "Name: fontlab-python-instamix\nVersion: 1.0.21\n",
+            "fontlab_python_instamix-1.0.21.dist-info/RECORD": "",
+            "fontlab_python_instamix-1.0.21.dist-info/WHEEL": "",
+            "fontlab_python_instamix-1.0.21.dist-info/licenses/LICENSE": "owned fixture",
         }
     )
-    wheel = sibling.parents[1] / "dist/fontlab_python_instamix-1.0.13-py3-none-any.whl"
+    wheel = sibling.parents[1] / "dist/fontlab_python_instamix-1.0.21-py3-none-any.whl"
     wheel.parent.mkdir()
     wheel.write_bytes(blob)
     import importlib as real_importlib
@@ -702,13 +702,13 @@ def _import_from_site(monkeypatch, data):
 def _replacing_download(ns, calls):
     def download(target):
         calls.append(target)
-        _stub_package(target / "fontlab_instamix", "1.0.13")
+        _stub_package(target / "fontlab_instamix", "1.0.21")
 
     ns["download"] = download
 
 
 @pytest.mark.parametrize(
-    "version", ["1.0.13", "1.0.13.post1", "1.0.14.dev3", "2.0", "0.0.0+checkout"]
+    "version", ["1.0.21", "1.0.21.post1", "1.0.22.dev3", "2.0", "0.0.0+checkout"]
 )
 def test_stub_ensure_when_instamix_new_enough_then_kept(
     version, tmp_path, monkeypatch, data
@@ -724,7 +724,7 @@ def test_stub_ensure_when_instamix_new_enough_then_kept(
 
 
 @pytest.mark.parametrize(
-    "version", ["1.0.12", "1.0.9", "1.0", "0.9.99", "1.0.13.dev1", "1.0.13rc1", None]
+    "version", ["1.0.20", "1.0.9", "1.0", "0.9.99", "1.0.21.dev1", "1.0.21rc1", None]
 )
 def test_stub_ensure_when_instamix_too_old_then_upgraded(
     version, tmp_path, monkeypatch, data
@@ -736,7 +736,7 @@ def test_stub_ensure_when_instamix_too_old_then_upgraded(
     _replacing_download(ns, calls)
     ns["ensure"]()
     assert len(calls) == 1, f"{version} must be replaced once"
-    assert "1.0.13" in (package / "__init__.py").read_text()
+    assert "1.0.21" in (package / "__init__.py").read_text()
     assert not list(_site(data).glob(".instamix-*")), "staging folder left behind"
 
 
@@ -745,12 +745,12 @@ def test_stub_ensure_when_no_version_but_metadata_then_metadata_decides(
 ):
     ns = _stub_namespace(tmp_path, monkeypatch, data)
     _stub_package(_site(data) / "fontlab_instamix", None)
-    (_site(data) / "fontlab_python_instamix-1.0.13.dist-info").mkdir()
+    (_site(data) / "fontlab_python_instamix-1.0.21.dist-info").mkdir()
     _import_from_site(monkeypatch, data)
     calls = []
     _replacing_download(ns, calls)
     ns["ensure"]()
-    assert calls == [], "metadata 1.0.13 is new enough"
+    assert calls == [], "metadata 1.0.21 is new enough"
 
 
 def test_stub_ensure_when_old_instamix_is_linked_checkout_then_kept(
@@ -803,8 +803,8 @@ def test_self_installer_when_checkout_has_source_then_installs_it_over_old(
     tmp_path, monkeypatch, data
 ):
     ns, _repo = _self_installer(tmp_path, monkeypatch, data)
-    package = _stub_package(_site(data) / "fontlab_instamix", "1.0.13")
-    (_site(data) / "fontlab_python_instamix-1.0.13.dist-info").mkdir()
+    package = _stub_package(_site(data) / "fontlab_instamix", "1.0.21")
+    (_site(data) / "fontlab_python_instamix-1.0.21.dist-info").mkdir()
     _import_from_site(monkeypatch, data)
     calls = []
     _replacing_download(ns, calls)
@@ -822,7 +822,7 @@ def test_self_installer_when_built_wheel_present_then_wheel_wins(
 ):
     ns, repo = _self_installer(tmp_path, monkeypatch, data)
     (repo / "dist").mkdir()
-    (repo / "dist" / "fontlab_python_instamix-1.0.13-py3-none-any.whl").write_bytes(b"")
+    (repo / "dist" / "fontlab_python_instamix-1.0.21-py3-none-any.whl").write_bytes(b"")
     _import_from_site(monkeypatch, data)
     calls = []
     _replacing_download(ns, calls)

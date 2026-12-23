@@ -8,6 +8,7 @@ this_file: CHANGELOG.md
 
 ### Changes
 
+- The installer now updates Instamix to 1.0.21 or later, which never deletes the user's own links or folders.
 - When another installed pack owns a file, the installer names that pack and asks you to update it first. Nothing is taken over.
 - Preserve links and directories in bytecode caches during cleanup, test package upgrades and update installer guidance.
 - Added backup and retry instructions when the pack that owns a conflicting path is already up to date.

@@ -228,14 +228,14 @@ def test_download_when_same_major_minor_then_newest_metadata_installed(
     with zipfile.ZipFile(original) as source, zipfile.ZipFile(output, "w") as target:
         for name in source.namelist():
             target.writestr(
-                name.replace("1.2.3", "1.0.17"),
-                source.read(name).replace(b"1.2.3", b"1.0.17"),
+                name.replace("1.2.3", "1.0.21"),
+                source.read(name).replace(b"1.2.3", b"1.0.21"),
             )
     write_wheel(tmp_path, "1.0.9", b"old")
-    write_wheel(tmp_path, "1.0.17", output.getvalue())
+    write_wheel(tmp_path, "1.0.21", output.getvalue())
     ns["download"](tmp_path / "stage")
     assert (
-        tmp_path / "stage/fontlab_python_instamix-1.0.17.dist-info/METADATA"
+        tmp_path / "stage/fontlab_python_instamix-1.0.21.dist-info/METADATA"
     ).is_file()
 
 

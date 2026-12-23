@@ -33,7 +33,7 @@ and open it in FontLab 9.1 or later (File > Open). It verifies the PyPI
 wheel's SHA-256 and installs its distribution metadata and licence.
 For offline use, put a wheel in the adjacent `dist/` or in
 `../fontlab-python-instamix/dist/`. The installer deduplicates wheel paths
-and selects the newest eligible version, with a minimum of 1.0.13 final.
+and selects the newest eligible version, with a minimum of 1.0.21 final.
 If all local wheels are too old, build a newer wheel or move them out of
 `dist/`. If wheels for the same selected version differ, keep only the
 intended build. The installer preserves the previous package and metadata
@@ -183,7 +183,7 @@ chooses one extension directory. See [examples and API](examples/plugins.md).
 
 `fontlab-instamix stub DIR` writes `install.vfpy` (`--force` replaces an
 existing file). In a checkout with `pyproject.toml`, the bootstrap uses an installed
-Instamix release of at least 1.0.13 with both migration and destination checks.
+Instamix release of at least 1.0.21 with both migration and destination checks.
 It also accepts linked checkouts and local-version builds with the required API. If it needs a
 replacement, it uses the standalone wheel installer. A failed replacement
 restores the previous package, metadata and imports.

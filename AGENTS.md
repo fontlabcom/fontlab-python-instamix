@@ -12,7 +12,7 @@ an interpreter or package target. Never execute FontLab's sys.executable as Pyth
 
 Read README, PLAN, TODO, WORK and CHANGELOG before changes. Preserve canonical
 editable checkouts and owner work; implement in isolated successors. Exclusions,
-pauses, native admission rules and publication holds in the workspace guide apply.
+pauses and native admission rules in the workspace guide apply.
 Use graph impact before symbol edits, then confirm incomplete results against
 current source and structural ast-grep searches. Isolated graph work requires
 both GITNEXUS_HOME and GITNEXUS_STORAGE_PATH in task-owned locations.
@@ -30,7 +30,7 @@ In a Python 3.13 environment, install with
 0.4.0), then run `sh src_docs/build.sh` and
 `python -m unittest discover -s tests_docs -v`.
 
-For authorized releases, `./publish.sh` checks GitHub CLI authentication, runs
+`./publish.sh` checks GitHub CLI authentication, runs
 `./release.sh` to prepare, push and build the tag, then dispatches
 `.github/workflows/release.yml`. The workflow uploads to PyPI through Trusted
 Publishing in the `pypi` environment.

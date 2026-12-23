@@ -14,7 +14,7 @@ regression tests. The clone has no recorded run for those commits.
 
 Release documentation is prepared. Local checks covered CLI example syntax,
 relative links and installer parity. Native acceptance, light-theme checks
-and publication verification are open. PLAN.md lists the checks and holds.
+and publication verification are open. PLAN.md lists the remaining checks.
 
 ## Earlier verification
 
