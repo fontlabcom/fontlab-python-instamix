@@ -4,6 +4,14 @@ this_file: CHANGELOG.md
 
 # Changelog
 
+## 1.0.23 — 2026-12-24
+
+- Documentation cleanup: TODO and PLAN list only open checks and larger work, and AGENTS describes the repository layout. No code change.
+
+## 1.0.22 — 2026-12-23
+
+- Rebuilt the documentation site.
+
 ## 1.0.21 — 2026-12-23
 
 ### Changes

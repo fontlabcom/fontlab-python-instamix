@@ -10,6 +10,11 @@ lazy and external to ordinary embedded imports. FontLab 9 currently uses Python
 3.11; discover the actual host version, platform and architecture before choosing
 an interpreter or package target. Never execute FontLab's sys.executable as Python.
 
+Code is in `src/fontlab_instamix/`, tests in `tests/` and `tests_docs/`, an
+example extension in `examples/`. `stub/install.vfpy` and the other copies of
+`src/fontlab_instamix/stub_install.vfpy` are generated; `tests/test_parity.py`
+checks them. `docs/` is generated; every push to `main` rebuilds it.
+
 Read README, PLAN, TODO, WORK and CHANGELOG before changes. Preserve canonical
 editable checkouts and owner work; implement in isolated successors. Exclusions,
 pauses and native admission rules in the workspace guide apply.
@@ -33,7 +38,8 @@ In a Python 3.13 environment, install with
 `./publish.sh` checks GitHub CLI authentication, runs
 `./release.sh` to prepare, push and build the tag, then dispatches
 `.github/workflows/release.yml`. The workflow uploads to PyPI through Trusted
-Publishing in the `pypi` environment.
+Publishing in the `pypi` environment. Release tags are the next patch version
+(`uvx gitnextver`).
 
 Installation failures must preserve existing packages and owner-modified files.
 Keep extension/library/ledger containment and explicit target propagation coherent.
@@ -46,7 +52,7 @@ attachments. Compose the exact reviewed residual delta in a fresh isolated succe
 from origin/main, preserving both sides' intent. Run the full suite, lint, required
 docs checks and graph change analysis on the combined result; obtain independent
 merge review before the controller commits. Push through installed pre-push gates
-without bypass, verify actual remote SHA and exact-commit CI, and reconcile again
+without bypass (never `--no-verify`), verify actual remote SHA and exact-commit CI, and reconcile again
 if upstream advances. Keep source integration, release assets, ordinary installation
 and native acceptance distinct. Never force-push or rewrite published history.
 
