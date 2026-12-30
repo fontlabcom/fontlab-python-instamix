@@ -8,6 +8,13 @@ dynamic = ["version"]
 description = "Stdlib-only installer for FontLab 9 extensions, scripts and Python packages"
 readme = "README.md"
 requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
@@ -39,8 +46,9 @@ only-include = [
   "LICENSE",
   "CHANGELOG.md",
   "test.sh",
-  "build.sh",
-  "publish.sh",
+  "build.py",
+  "publish.py",
+  "release.py",
 ]
 [tool.pytest.ini_options]
 testpaths = ["tests"]

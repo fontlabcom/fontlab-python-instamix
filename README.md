@@ -238,15 +238,17 @@ It matches the legacy `install.vfpy`:
 
 ```sh
 ./test.sh        # requires uv and preinstalled matching CPython 3.11 for offline venv test
-ALLOW_DEV=1 ./build.sh  # development wheel, sdist and install.vfpy in dist/
+./build.py --dev  # development wheel, sdist and install.vfpy in dist/
 ```
 
-For a release build, `./build.sh` requires a clean tracked tree and a
-`vX.Y.Z` tag at HEAD. Run `./publish.sh` from the release checkout with
-an authenticated GitHub CLI.
-It runs `./release.sh` to prepare the tag, push it and build locally, then
-dispatches `release.yml` for the tagged build, GitHub release and PyPI upload
-through Trusted Publishing.
+For a release build, `./build.py` requires a clean tracked tree and a
+`vX.Y.Z` tag at HEAD.
+Run `./release.py` from the branch you intend to release. It commits pending changes,
+untracked files included, tags the next version, builds it and pushes the branch and the
+tag. Every pushed `vX.Y.Z` tag starts `.github/workflows/release.yml`, which builds from
+the tag, attaches the files to the GitHub release and uploads the wheel and the source
+archive to PyPI through Trusted Publishing. `./publish.py` does the same, then waits for
+the workflow and checks PyPI; it needs an authenticated GitHub CLI.
 
 The documentation site uses fly-january 0.4.0 or later (remote theme assets) with the FontLab menu and footer.
 To rebuild `docs/` and check the generated site:

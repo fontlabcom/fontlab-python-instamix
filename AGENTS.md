@@ -35,11 +35,11 @@ In a Python 3.13 environment, install with
 0.4.0), then run `sh src_docs/build.sh` and
 `python -m unittest discover -s tests_docs -v`.
 
-`./publish.sh` checks GitHub CLI authentication, runs
-`./release.sh` to prepare, push and build the tag, then dispatches
-`.github/workflows/release.yml`. The workflow uploads to PyPI through Trusted
-Publishing in the `pypi` environment. Release tags are the next patch version
-(`uvx gitnextver`).
+Release with `./release.py`: `uvx gitnextver` commits and tags, `./build.py` builds the
+tag, then the branch and the tag are pushed together. Every pushed `vX.Y.Z` tag starts
+`release.yml`, which makes the GitHub release and publishes to PyPI by trusted publishing.
+No PyPI token is needed. `./publish.py` does the same and waits for PyPI; it also repeats a
+failed release. The tag is made before the push, so run the gate by hand first.
 
 Installation failures must preserve existing packages and owner-modified files.
 Keep extension/library/ledger containment and explicit target propagation coherent.
